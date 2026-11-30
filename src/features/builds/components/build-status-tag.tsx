@@ -1,28 +1,26 @@
-import { Typography } from "@/components/ui/typography";
+import { Badge } from "@/components/ui/badge";
 import type { LucideIcon } from "lucide-react";
 
 type BuildStatusTagProps = {
   icon: LucideIcon;
   label: string;
   tone: "warning" | "primary";
+  title?: string;
 };
 
-/** Shared status label for compact and expanded build cards. */
+/** Small bordered status label for build cards and the permalink header. */
 export const BuildStatusTag = ({
   icon: Icon,
   label,
   tone,
-}: BuildStatusTagProps) => {
-  return (
-    <Typography
-      as="span"
-      className={
-        tone === "warning"
-          ? "flex items-center gap-1 border border-warning/30 bg-warning/10 px-2 py-1 text-[11px] uppercase tracking-widest text-warning"
-          : "flex items-center gap-1 border border-primary/30 bg-primary/10 px-2 py-1 text-[11px] uppercase tracking-widest text-primary"
-      }
-    >
-      <Icon className="size-3" /> {label}
-    </Typography>
-  );
-};
+  title,
+}: BuildStatusTagProps) => (
+  <Badge
+    variant={tone === "warning" ? "warning" : "status"}
+    title={title}
+    className="px-2 py-1 text-[11px] font-normal uppercase tracking-widest"
+  >
+    <Icon aria-hidden="true" />
+    {label}
+  </Badge>
+);

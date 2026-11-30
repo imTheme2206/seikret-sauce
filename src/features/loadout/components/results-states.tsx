@@ -1,6 +1,12 @@
+import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Button } from "@/components/ui/button";
-import { Loader2, Search, SearchX, SlidersHorizontal, TriangleAlert } from "lucide-react";
+import {
+  Search,
+  SearchX,
+  SlidersHorizontal,
+  TriangleAlert,
+} from "lucide-react";
 
 /** Non-result states for the results panel: empty prompt, searching, no-results, error. */
 
@@ -9,7 +15,9 @@ type ResultsEmptyStateProps = {
   onChooseSkills?: () => void;
 };
 
-export const ResultsEmptyState = ({ onChooseSkills }: ResultsEmptyStateProps) => {
+export const ResultsEmptyState = ({
+  onChooseSkills,
+}: ResultsEmptyStateProps) => {
   return (
     <EmptyState
       icon={Search}
@@ -19,7 +27,12 @@ export const ResultsEmptyState = ({ onChooseSkills }: ResultsEmptyStateProps) =>
       className="flex-1"
       action={
         onChooseSkills && (
-          <Button type="button" variant="outline" onClick={onChooseSkills} className="lg:hidden">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onChooseSkills}
+            className="lg:hidden"
+          >
             <SlidersHorizontal className="size-4" />
             Choose skills
           </Button>
@@ -37,10 +50,11 @@ export const ResultsSearchingState = () => {
       aria-label="Searching for optimal sets"
       role="status"
     >
-      <Loader2 className="size-7 animate-spin text-primary" aria-hidden="true" />
+      <Spinner className="size-7 text-primary" aria-hidden="true" />
       <p className="text-sm font-medium text-foreground">Finding loadouts…</p>
       <p className="text-xs text-muted-foreground">
-        Checking equipment and decoration combinations. This can take up to 20 seconds.
+        Checking equipment and decoration combinations. This can take up to 20
+        seconds.
       </p>
     </div>
   );
@@ -63,7 +77,10 @@ type ResultsErrorStateProps = {
   onRetry?: () => void;
 };
 
-export const ResultsErrorState = ({ message, onRetry }: ResultsErrorStateProps) => {
+export const ResultsErrorState = ({
+  message,
+  onRetry,
+}: ResultsErrorStateProps) => {
   return (
     <EmptyState
       icon={TriangleAlert}

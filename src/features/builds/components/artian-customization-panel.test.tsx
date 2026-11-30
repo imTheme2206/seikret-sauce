@@ -16,7 +16,15 @@ const gogma: Weapon = {
   damage: { raw: 180, display: 864 },
   affinity: 15,
   specials: [],
-  sharpness: { red: 140, orange: 40, yellow: 40, green: 50, blue: 70, white: 10, purple: 0 },
+  sharpness: {
+    red: 140,
+    orange: 40,
+    yellow: 40,
+    green: 50,
+    blue: 70,
+    white: 10,
+    purple: 0,
+  },
   handicraft: null,
   slots: [3, 3, 3],
   skills: [],
@@ -27,7 +35,10 @@ const gogma: Weapon = {
   kindSpecific: {},
 };
 
-const render = (weapon: Weapon, issueConfig?: Parameters<typeof buildArtianPanel>[1]) => {
+const render = (
+  weapon: Weapon,
+  issueConfig?: Parameters<typeof buildArtianPanel>[1],
+) => {
   const panel = buildArtianPanel(weapon, issueConfig ?? null, rules)!;
   return renderToStaticMarkup(
     <ArtianCustomizationPanel
@@ -46,7 +57,7 @@ test("a Gogma Artian panel shows its focus, five reinforcement slots and both bo
   const html = render(gogma);
   expect(html).toContain("Artian settings");
   expect(html).toContain("Artian bonus part split");
-  expect(html).toContain('type="checkbox"');
+  expect(html).toContain('role="switch"');
   expect(html).toContain("Gogma Artian · Affinity Focus");
   expect(html).toContain("Reinforcement 5 type");
   expect(html).not.toContain("Reinforcement 6 type");

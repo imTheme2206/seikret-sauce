@@ -2,14 +2,14 @@ import { SlotIcon } from "@/components/gear/slot-icon";
 import { Typography } from "@/components/ui/typography";
 import { POSITION_LABELS, rarityColor } from "@/lib/mh-wilds";
 import { cn } from "@/lib/utils";
-import { Search } from "lucide-react";
 import type { DecorationAssignment, EditorGearRow } from "../types";
 import { slotSizes } from "../utils";
 import { DecorationSlotGrid } from "./decoration-slot-grid";
+import { EditorRowSection } from "./editor-row-section";
 import { GearPicker } from "./gear-picker";
+import { GearPickerTrigger } from "./gear-picker-trigger";
 import { GearSkillLine } from "./gear-skill-line";
 import { HunterPanel } from "./hunter-panel";
-import { RarityPips } from "./rarity-pips";
 import { SlotPips } from "./slot-pips";
 
 type EditorGearRowProps = {
@@ -25,15 +25,16 @@ export const EditorGearRowCard = ({
   onDecoration,
 }: EditorGearRowProps) => {
   const label = POSITION_LABELS[row.position];
+  const noun = label.toLowerCase();
 
   return (
     <HunterPanel className="grid md:grid-cols-[minmax(150px,.5fr)_minmax(300px,1.2fr)]">
       <GearPicker
         value={row.value}
         groups={row.groups}
-        placeholder={`Select ${label.toLowerCase()} equipment`}
+        placeholder={`Select ${noun} equipment`}
         emptyLabel="Leave empty"
-        searchPlaceholder={`Search ${label.toLowerCase()} or skill…`}
+        searchPlaceholder={`Search ${noun} or skill…`}
         ariaLabel={`Select ${label} equipment`}
         renderIcon={(option) => (
           <SlotIcon
@@ -44,90 +45,62 @@ export const EditorGearRowCard = ({
         )}
         onChange={onSelect}
         trigger={
-          <button
-            type="button"
+          <GearPickerTrigger
             aria-label={`${row.name ? "Change" : "Browse"} ${label} equipment`}
-            className={cn(
-              "group flex min-h-24 w-full items-start gap-3 border-b border-border p-4 text-left outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:border-b-0 md:border-r",
-              !row.name && "md:col-span-2 md:border-r-0",
-            )}
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-sm border border-primary/25 bg-primary/[.08]">
+            icon={
               <SlotIcon
                 position={row.position}
                 color={rarityColor(row.rarity ?? 0)}
                 size={22}
               />
-            </span>
-            <span className="min-w-0 flex-1">
-              <Typography as="span" className="block text-xs text-muted-foreground">
-                {label} equipment
-              </Typography>
-              <Typography
-                as="span"
-                className="mt-1 block break-words text-sm font-semibold leading-snug text-foreground"
-              >
-                {row.name || `No ${label.toLowerCase()} equipped`}
-              </Typography>
-              {row.rarity !== undefined && (
-                <span className="mt-2 block">
-                  <RarityPips value={row.rarity} />
-                </span>
-              )}
-              {row.slots.length > 0 && (
-                <span className="mt-2 block">
-                  <SlotPips slots={slotSizes(row.slots)} />
-                </span>
-              )}
-              <span className="mt-3 flex items-center gap-1.5 text-xs font-medium text-primary">
-                <Search className="size-3.5" aria-hidden="true" />
-                {row.name ? "Change equipment" : "Browse equipment"}
+            }
+            caption={`${label} equipment`}
+            name={row.name || undefined}
+            emptyLabel={`No ${noun} equipped`}
+            actionLabel={row.name ? "Change equipment" : "Browse equipment"}
+            rarity={row.rarity}
+            className={cn(
+              "border-b border-border md:border-b-0 md:border-r",
+              !row.name && "md:col-span-2 md:border-r-0",
+            )}
+          >
+            {row.slots.length > 0 && (
+              <span className="mt-2 block">
+                <SlotPips slots={slotSizes(row.slots)} />
               </span>
-            </span>
-          </button>
+            )}
+          </GearPickerTrigger>
         }
       />
 
       {row.name && (
         <div className="min-w-0 space-y-4 p-4 sm:p-5">
-          <section aria-label={`${label} skills`}>
-            <Typography
-              as="h3"
-              className="text-sm font-semibold text-foreground"
-            >
-              Armor skills
-            </Typography>
+          <EditorRowSection label={`${label} skills`} title="Armor skills">
             {row.skills.length > 0 || row.bonuses.length > 0 ? (
               <GearSkillLine
                 skills={row.skills}
                 bonuses={row.bonuses}
                 stacked
-                className="mt-2"
               />
             ) : (
-              <Typography className="mt-2 text-sm text-muted-foreground">
+              <Typography className="text-sm text-muted-foreground">
                 No skills on this piece.
               </Typography>
             )}
-          </section>
+          </EditorRowSection>
 
           {row.slots.length > 0 && (
-            <section
-              aria-label={`${label} decoration slots`}
+            <EditorRowSection
+              label={`${label} decoration slots`}
+              title="Decoration slots"
               className="border-t border-border pt-4"
             >
-              <Typography
-                as="h3"
-                className="mb-3 text-sm font-semibold text-foreground"
-              >
-                Decoration slots
-              </Typography>
               <DecorationSlotGrid
                 slots={row.slots}
                 label={label}
                 onDecoration={onDecoration}
               />
-            </section>
+            </EditorRowSection>
           )}
         </div>
       )}

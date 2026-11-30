@@ -49,13 +49,19 @@ export const equipWeapon = (
     decorations: weaponId === previous.weaponId ? previous.decorations : [],
     setBonusId: keepsBonuses ? previous.setBonusId : null,
     groupBonusId: keepsBonuses ? previous.groupBonusId : null,
-    customization: to?.artian && rules
-      ? previous.customization && sameFamily
-        ? completeArtianBonusParts(
-            normalizeCustomization(to, to.artian, previous.customization, rules),
-          )
-        : initialArtianCustomization()
-      : null,
+    customization:
+      to?.artian && rules
+        ? previous.customization && sameFamily
+          ? completeArtianBonusParts(
+              normalizeCustomization(
+                to,
+                to.artian,
+                previous.customization,
+                rules,
+              ),
+            )
+          : initialArtianCustomization()
+        : null,
   };
 };
 
@@ -89,14 +95,5 @@ export const dropStrayBonuses = (
   return { ...current, setBonusId: null, groupBonusId: null };
 };
 
-/** Weapon rules the API would reject anyway, as a readable sentence; `null` when fine. */
-export const weaponProblem = (
-  panel: EditorArtianPanel | null,
-  selection: EditorWeaponSelection,
-): string | null => {
-  if (panel?.issue) return panel.issue;
-  if (panel?.family === "gogma" && (!selection.setBonusId || !selection.groupBonusId)) {
-    return "A Gogma Artian weapon always has both a Set Bonus and a Group Bonus.";
-  }
-  return null;
-};
+/** Weapon rules now live in the shared Yup schema; re-exported for existing callers. */
+export { weaponProblem } from "./weapon-schema";

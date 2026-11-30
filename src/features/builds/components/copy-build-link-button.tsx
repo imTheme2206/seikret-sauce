@@ -36,7 +36,10 @@ export const CopyBuildLinkButton = ({
     if (event.defaultPrevented) return;
 
     try {
-      const url = new URL(`/b/${encodeURIComponent(buildId)}`, window.location.origin);
+      const url = new URL(
+        `/b/${encodeURIComponent(buildId)}`,
+        window.location.origin,
+      );
       await copyText(url.toString());
       toast({
         variant: "success",
@@ -57,7 +60,9 @@ export const CopyBuildLinkButton = ({
       type="button"
       variant={iconOnly ? "ghost" : "outline"}
       size={iconOnly ? "icon" : "default"}
-      className={iconOnly ? undefined : "gap-2 uppercase tracking-wider"}
+      className={
+        iconOnly ? "text-muted-foreground hover:text-foreground" : undefined
+      }
       aria-label={iconOnly ? `Copy link to ${buildName}` : undefined}
       title={iconOnly ? "Copy loadout link" : undefined}
       onClick={(event) => void copyLink(event)}

@@ -1,7 +1,8 @@
 /** Pure view helpers for the effective damage panel. */
 
-import type { Bonuses } from "@/features/damage";
+import type { Bonuses, CatalogWeaponLike } from "@/features/damage";
 import type { HunterStatusSkill } from "./hunter-status";
+import type { SnapshotWeapon } from "./types";
 
 /** Skill levels by name, as the damage model reads them. */
 export const skillsByName = (
@@ -22,7 +23,8 @@ export const efrBonusLines = (applied: Bonuses): string[] => {
     lines.push(`+${num(applied.critDamage * 100)}% crit damage`);
   }
   if (applied.elementFlat) lines.push(`+${num(applied.elementFlat)} element`);
-  if (applied.elementPct) lines.push(`+${num(applied.elementPct * 100)}% element`);
+  if (applied.elementPct)
+    lines.push(`+${num(applied.elementPct * 100)}% element`);
   if (applied.elementMultiplier) {
     lines.push(`x${(1 + applied.elementMultiplier).toFixed(3)} element`);
   }
@@ -30,4 +32,23 @@ export const efrBonusLines = (applied: Bonuses): string[] => {
     lines.push(`x${(1 + applied.critElement).toFixed(3)} element on crit`);
   }
   return lines;
+};
+
+/**
+ * A saved build's weapon as the damage model reads it. Snapshots already hold
+ * the effective (Artian-derived) stats; a legacy bonus-only snapshot, or one
+ * missing any stat, has nothing to simulate and yields `null`.
+ */
+export const damageWeaponFromSnapshot = (
+  weapon: SnapshotWeapon | null,
+): CatalogWeaponLike | null => {
+  if (!weapon?.weaponId || !weapon.kind || !weapon.damage) return null;
+  if (weapon.affinity === undefined || !weapon.specials) return null;
+  return {
+    kind: weapon.kind,
+    damage: weapon.damage,
+    affinity: weapon.affinity,
+    specials: weapon.specials,
+    sharpness: weapon.sharpness ?? null,
+  };
 };

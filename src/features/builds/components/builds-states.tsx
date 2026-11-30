@@ -1,29 +1,43 @@
+import { Spinner } from "@/components/ui/spinner";
 /**
  * Non-content states shared by the builds screens: empty boxes, whole-screen
  * loading and load failures, plus the card-grid skeleton.
  */
 
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
+import { BuildCardSkeleton } from "./build-card";
 
 /** Placeholder grid matching the summary-card layout while builds load. */
 export const BuildsGridSkeleton = ({ count = 6 }: { count?: number }) => {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: count }, (_, index) => (
-        <Skeleton key={index} className="h-52 rounded-sm border border-border" />
+        <Skeleton
+          key={index}
+          className="h-52 rounded-sm border border-border"
+        />
       ))}
     </div>
   );
 };
 
+/** Placeholder stack matching full build cards while a feed of them loads. */
+export const BuildCardListSkeleton = ({ count = 2 }: { count?: number }) => (
+  <div className="grid gap-5">
+    {Array.from({ length: count }, (_, index) => (
+      <BuildCardSkeleton key={index} />
+    ))}
+  </div>
+);
+
 /** Full-height spinner for a screen that cannot render until its record arrives. */
 export const ScreenLoader = () => {
   return (
     <div className="grid h-full place-items-center" aria-busy="true">
-      <Loader2 className="size-7 animate-spin text-primary" />
+      <Spinner className="size-7 text-primary" aria-label="Loading" />
     </div>
   );
 };

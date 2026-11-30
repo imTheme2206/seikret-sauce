@@ -1,15 +1,13 @@
 import { useId } from "react";
+import { SEGMENT_ITEM_CLASS } from "@/components/form/segment-styles";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/ui/typography";
 import { CATEGORY_CONFIG, CATEGORY_ORDER } from "../config";
-import type {
-  PoolSkill,
-  SelectedSkillMap,
-  SkillCategory,
-} from "../types";
+import type { PoolSkill, SelectedSkillMap, SkillCategory } from "../types";
 import { SkillGlyph } from "@/features/skills/skill-glyph";
 import { groupSkillsByIcon, type SkillIconGroup } from "../utils";
 import { SkillPoolRow } from "./skill-pool-row";
@@ -51,7 +49,8 @@ export const SkillPool = ({
     return counts;
   }, {});
   const sortedPool = [...pool].sort(
-    (a, b) => Number(Boolean(selected[b.name])) - Number(Boolean(selected[a.name])),
+    (a, b) =>
+      Number(Boolean(selected[b.name])) - Number(Boolean(selected[a.name])),
   );
 
   // Desktop and the mobile drawer can both mount a pool; keep heading ids unique.
@@ -71,31 +70,33 @@ export const SkillPool = ({
 
   return (
     <section className="flex h-full min-h-0 flex-col">
-      {showSummary && <div className="flex min-h-11 shrink-0 items-center justify-between border-b border-border px-4">
-        <div className="flex items-center gap-2">
-          <Typography
-            as="span"
-            className="text-sm font-medium text-foreground"
-          >
-            Skills
-          </Typography>
-          {selectedCount > 0 && (
-            <Typography as="span" className="text-xs text-muted-foreground">
-              {selectedCount} selected
+      {showSummary && (
+        <div className="flex min-h-11 shrink-0 items-center justify-between border-b border-border px-4">
+          <div className="flex items-center gap-2">
+            <Typography
+              as="span"
+              className="text-sm font-medium text-foreground"
+            >
+              Skills
             </Typography>
+            {selectedCount > 0 && (
+              <Typography as="span" className="text-xs text-muted-foreground">
+                {selectedCount} selected
+              </Typography>
+            )}
+          </div>
+          {selectedCount > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onClearAll}
+              className="h-7 px-2 text-xs font-normal text-muted-foreground"
+            >
+              Clear all
+            </Button>
           )}
         </div>
-        {selectedCount > 0 && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClearAll}
-            className="h-7 px-2 text-xs font-normal text-muted-foreground"
-          >
-            Clear all
-          </Button>
-        )}
-      </div>}
+      )}
 
       <div className="shrink-0 border-b border-border px-3 py-2">
         <Tabs
@@ -107,9 +108,14 @@ export const SkillPool = ({
               <TabsTrigger
                 key={category}
                 value={category}
-                className="relative h-9 rounded-sm border border-border bg-transparent px-1 text-xs font-medium text-muted-foreground hover:text-foreground data-[state=active]:border-primary/60 data-[state=active]:bg-primary/10 data-[state=active]:text-primary dark:data-[state=active]:border-primary/60 dark:data-[state=active]:bg-primary/10 dark:data-[state=active]:text-primary"
+                className={cn(
+                  SEGMENT_ITEM_CLASS,
+                  "relative h-9 bg-transparent px-1 dark:data-[state=active]:border-primary/70 dark:data-[state=active]:bg-primary/10 dark:data-[state=active]:text-primary",
+                )}
               >
-                <span className="truncate">{CATEGORY_CONFIG[category].label}</span>
+                <span className="truncate">
+                  {CATEGORY_CONFIG[category].label}
+                </span>
                 {(selectedByCategory[category] ?? 0) > 0 && (
                   <span className="absolute -right-1.5 -top-1.5 min-w-4 rounded-sm bg-primary px-1 text-[10px] font-semibold leading-4 tabular-nums text-primary-foreground">
                     <span className="sr-only">, selected: </span>
@@ -123,7 +129,8 @@ export const SkillPool = ({
       </div>
       {!showSummary && (
         <div className="grid shrink-0 grid-cols-[1fr_auto] border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground">
-          <span>Skill</span><span className="pr-9">Max level</span>
+          <span>Skill</span>
+          <span className="pr-9">Max level</span>
         </div>
       )}
       {/* Radix wraps content in a `display: table` div, which defeats `truncate`; force block. */}
@@ -132,26 +139,26 @@ export const SkillPool = ({
           <PoolSkeleton />
         ) : sortedPool.length === 0 ? (
           <PoolMessage>No skills match</PoolMessage>
+        ) : activeTab === "armor" && !isSearchActive ? (
+          // Armor skills are grouped by icon type; search results and the
+          // other categories stay a flat list.
+          groupSkillsByIcon(sortedPool).map((group) => {
+            const headingId = `${idPrefix}-group-${group.icon ?? "other"}`;
+            return (
+              <div key={headingId} role="group" aria-labelledby={headingId}>
+                <SkillGroupHeader
+                  id={headingId}
+                  group={group}
+                  selectedCount={
+                    group.skills.filter((skill) => selected[skill.name]).length
+                  }
+                />
+                {group.skills.map(renderRow)}
+              </div>
+            );
+          })
         ) : (
-          activeTab === "armor" && !isSearchActive ? (
-            // Armor skills are grouped by icon type; search results and the
-            // other categories stay a flat list.
-            groupSkillsByIcon(sortedPool).map((group) => {
-              const headingId = `${idPrefix}-group-${group.icon ?? "other"}`;
-              return (
-                <div key={headingId} role="group" aria-labelledby={headingId}>
-                  <SkillGroupHeader
-                    id={headingId}
-                    group={group}
-                    selectedCount={group.skills.filter((skill) => selected[skill.name]).length}
-                  />
-                  {group.skills.map(renderRow)}
-                </div>
-              );
-            })
-          ) : (
-            sortedPool.map(renderRow)
-          )
+          sortedPool.map(renderRow)
         )}
       </ScrollArea>
     </section>
@@ -170,7 +177,12 @@ const SkillGroupHeader = ({
 }) => (
   <div className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-border bg-surface-raised px-4 py-2">
     {group.icon && (
-      <SkillGlyph category="armor" icon={group.icon} label="" className="size-5" />
+      <SkillGlyph
+        category="armor"
+        icon={group.icon}
+        label=""
+        className="size-5"
+      />
     )}
     <Typography
       id={id}
@@ -179,11 +191,17 @@ const SkillGroupHeader = ({
     >
       {group.label}
     </Typography>
-    <Typography as="span" className="text-xs tabular-nums text-muted-foreground">
+    <Typography
+      as="span"
+      className="text-xs tabular-nums text-muted-foreground"
+    >
       {group.skills.length}
     </Typography>
     {selectedCount > 0 && (
-      <Typography as="span" className="ml-auto text-xs tabular-nums text-primary">
+      <Typography
+        as="span"
+        className="ml-auto text-xs tabular-nums text-primary"
+      >
         {selectedCount} selected
       </Typography>
     )}

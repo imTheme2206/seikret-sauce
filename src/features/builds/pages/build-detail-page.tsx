@@ -4,15 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { Link } from "@tanstack/react-router";
 import {
-  AlertTriangle,
   CalendarDays,
   Copy,
   Edit3,
   FileQuestion,
   History,
   ScrollText,
-  Share2,
 } from "lucide-react";
+import { BuildStatusTags } from "../components/build-meta";
+import { DamageDialog } from "../components/damage-dialog";
+import { damageWeaponFromSnapshot } from "../efr-view";
 import { ScreenError, ScreenLoader } from "../components/builds-states";
 import { CopyBuildLinkButton } from "../components/copy-build-link-button";
 import { EquippedGearRow } from "../components/equipped-gear-row";
@@ -47,6 +48,10 @@ export const BuildDetailPage = ({ buildId }: BuildDetailPageProps) => {
     );
   }
 
+  const damageWeapon = damageWeaponFromSnapshot(
+    build.composition.positions.weapon,
+  );
+
   return (
     <>
       <PageHeader
@@ -60,61 +65,42 @@ export const BuildDetailPage = ({ buildId }: BuildDetailPageProps) => {
           <div className="flex flex-wrap gap-2">
             <CopyBuildLinkButton buildId={build.id} buildName={build.name} />
             <Button
+              variant={isOwner ? "outline" : "default"}
               onClick={() => void duplicate()}
-              className="gap-2 uppercase tracking-wider"
             >
-              <Copy className="size-4" /> Duplicate loadout
+              <Copy className="size-4" /> Duplicate
             </Button>
+            {isOwner && (
+              <Button asChild>
+                <Link to="/builds/$buildId/edit" params={{ buildId }}>
+                  <Edit3 className="size-4" /> Reforge
+                </Link>
+              </Button>
+            )}
           </div>
         }
       />
 
       <PageContainer>
         <main className="space-y-5 py-5 md:py-10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Typography
-                as="span"
-                className="flex items-center gap-1 text-[11px] uppercase tracking-[.18em] text-muted-foreground"
-              >
-                <History className="size-3" /> Revision {build.revision}
-              </Typography>
-              <Typography
-                as="span"
-                className="flex items-center gap-1 text-[11px] uppercase tracking-[.18em] text-muted-foreground"
-              >
-                <CalendarDays className="size-3" />{" "}
-                {formatBuildDate(build.updatedAt)}
-              </Typography>
-              {build.isShared && (
-                <Typography
-                  as="span"
-                  className="flex items-center gap-1 text-[11px] uppercase tracking-[.18em] text-primary"
-                >
-                  <Share2 className="size-3" /> Shared
-                </Typography>
-              )}
-              {build.isStale && (
-                <Typography
-                  as="span"
-                  className="flex items-center gap-1 text-[11px] uppercase tracking-[.18em] text-warning"
-                  title="The catalog changed after this build was saved."
-                >
-                  <AlertTriangle className="size-3" /> Catalog changed
-                </Typography>
-              )}
-            </div>
-            {isOwner && (
-              <Button
-                asChild
-                variant="outline"
-                className="gap-2 uppercase tracking-wider"
-              >
-                <Link to="/builds/$buildId/edit" params={{ buildId }}>
-                  <Edit3 className="size-4" /> Reforge
-                </Link>
-              </Button>
-            )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Typography
+              as="span"
+              className="flex items-center gap-1 text-[11px] uppercase tracking-[.18em] text-muted-foreground"
+            >
+              <History className="size-3" /> Revision {build.revision}
+            </Typography>
+            <Typography
+              as="span"
+              className="flex items-center gap-1 text-[11px] uppercase tracking-[.18em] text-muted-foreground"
+            >
+              <CalendarDays className="size-3" />{" "}
+              {formatBuildDate(build.updatedAt)}
+            </Typography>
+            <BuildStatusTags
+              isShared={build.isShared}
+              isStale={build.isStale}
+            />
           </div>
 
           <div className="grid gap-5 lg:grid-cols-[1.25fr_.75fr]">
@@ -131,6 +117,15 @@ export const BuildDetailPage = ({ buildId }: BuildDetailPageProps) => {
             <HunterStatusPanel
               status={hunterStatus}
               subtitle="Verified snapshot totals"
+              action={
+                damageWeapon && (
+                  <DamageDialog
+                    weapon={damageWeapon}
+                    skills={hunterStatus.skills}
+                    subject={build.name}
+                  />
+                )
+              }
               className="lg:sticky lg:top-5"
             />
           </div>

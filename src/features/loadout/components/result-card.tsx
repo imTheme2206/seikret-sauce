@@ -1,3 +1,4 @@
+import { Spinner } from "@/components/ui/spinner";
 import { Card } from "@/components/ui/card";
 import {
   Collapsible,
@@ -7,7 +8,7 @@ import {
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Loader2, LogIn, Save } from "lucide-react";
+import { ChevronDown, LogIn, Save } from "lucide-react";
 import type { LoadoutResult } from "../types";
 import { ArmorChip } from "./armor-chip";
 import { DecorationList } from "./decoration-list";
@@ -56,10 +57,11 @@ export const ResultCard = ({
             isExpanded ? "bg-primary/[0.05]" : "hover:bg-accent/60",
           )}
         >
-          <div
-            className="grid size-8 shrink-0 rotate-45 place-items-center border border-gold/60 bg-background"
-          >
-            <Typography as="span" className="-rotate-45 font-display text-xs font-bold tabular-nums text-primary">
+          <div className="grid size-8 shrink-0 rotate-45 place-items-center border border-gold/60 bg-background">
+            <Typography
+              as="span"
+              className="-rotate-45 font-display text-xs font-bold tabular-nums text-primary"
+            >
               <span className="sr-only">Rank </span>
               {index + 1}
             </Typography>
@@ -76,11 +78,19 @@ export const ResultCard = ({
             ))}
           </div>
           <div className="ml-auto flex shrink-0 flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums text-muted-foreground md:ml-0 md:w-36 md:flex-col md:gap-1">
-            <span>{skillCount} {skillCount === 1 ? "skill" : "skills"}</span>
             <span>
-              {result.decoNames.length} {result.decoNames.length === 1 ? "decoration" : "decorations"}
+              {skillCount} {skillCount === 1 ? "skill" : "skills"}
             </span>
-            <span><strong className="font-semibold tabular-nums text-foreground">{result.defense}</strong> base defense</span>
+            <span>
+              {result.decoNames.length}{" "}
+              {result.decoNames.length === 1 ? "decoration" : "decorations"}
+            </span>
+            <span>
+              <strong className="font-semibold tabular-nums text-foreground">
+                {result.defense}
+              </strong>{" "}
+              base defense
+            </span>
           </div>
 
           <ChevronDown
@@ -115,7 +125,7 @@ export const ResultCard = ({
                 className="shadow-none"
               >
                 {isSaving ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Spinner aria-hidden="true" />
                 ) : isSignedIn ? (
                   <Save className="size-4" />
                 ) : (

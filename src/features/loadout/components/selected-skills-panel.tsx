@@ -1,11 +1,11 @@
+import { Kbd } from "@/components/ui/kbd";
 import { Button } from "@/components/ui/button";
 import { SkillGlyph } from "@/features/skills/skill-glyph";
-import { ListPlus, Loader2, Search, X } from "lucide-react";
+import { ListPlus, X } from "lucide-react";
 import { CATEGORY_CONFIG } from "../config";
 import type { LoadoutOptimizerController } from "../hooks/use-loadout-optimizer";
+import { FindLoadoutsButton } from "./find-loadouts-button";
 import { SkillLevelControl } from "./skill-level-stepper";
-
-const SEARCH_HINT_ID = "find-loadouts-hint";
 
 export const SelectedSkillsPanel = ({
   controller: c,
@@ -53,11 +53,7 @@ export const SelectedSkillsPanel = ({
             Pick skills from the list to set what this loadout must have.
           </p>
           <p className="text-xs text-muted-foreground">
-            Press{" "}
-            <kbd className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-[11px] text-foreground">
-              /
-            </kbd>{" "}
-            to search skills
+            Press <Kbd>/</Kbd> to search skills
           </p>
         </div>
       ) : (
@@ -104,29 +100,7 @@ export const SelectedSkillsPanel = ({
     </div>
 
     <div className="border-t border-border p-4">
-      <Button
-        type="button"
-        size="lg"
-        className="h-11 w-full font-semibold"
-        onClick={c.runSearch}
-        disabled={!c.canSearch}
-        aria-describedby={c.selectedCount === 0 ? SEARCH_HINT_ID : undefined}
-      >
-        {c.isSearching ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : (
-          <Search className="size-4" />
-        )}
-        {c.isSearching ? "Finding loadouts…" : "Find loadouts"}
-      </Button>
-      {c.selectedCount === 0 && (
-        <p
-          id={SEARCH_HINT_ID}
-          className="mt-2 text-center text-xs text-muted-foreground"
-        >
-          Add at least one skill to search.
-        </p>
-      )}
+      <FindLoadoutsButton controller={c} />
     </div>
   </aside>
 );

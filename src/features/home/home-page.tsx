@@ -1,4 +1,5 @@
 import { PageContainer } from "@/components/layout/page-layout";
+import { SectionHeader } from "@/components/layout/section-header";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { BuildsHub } from "@/features/builds";
@@ -45,27 +46,15 @@ export const HomePage = () => (
     <PageContainer>
       <main className="py-5 md:py-10">
         <section aria-labelledby="gathering-hub-heading">
-          <div className="mb-6 border-b border-border pb-5">
-            <Typography
-              as="div"
-              className="mb-2 flex items-center gap-2 text-xs font-medium text-primary"
-            >
-              <Users className="size-3.5" aria-hidden="true" />
-              Community equipment archive
-            </Typography>
-            <Typography
-              id="gathering-hub-heading"
-              as="h2"
-              className="font-display text-2xl font-semibold tracking-wide md:text-3xl"
-            >
-              Gathering Hub
-            </Typography>
-            <Typography className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Study loadouts shared by fellow hunters, inspect their
-              equipment, and duplicate a promising setup into your own
-              equipment box.
-            </Typography>
-          </div>
+          <SectionHeader
+            id="gathering-hub-heading"
+            icon={Users}
+            eyebrow="Community equipment archive"
+            title="Gathering Hub"
+            description="Study loadouts shared by fellow hunters, inspect their equipment, and duplicate a promising setup into your own equipment box."
+            size="lg"
+            className="mb-6 pb-5"
+          />
 
           <BuildsHub view="shared" showFullSets />
         </section>

@@ -7,54 +7,44 @@ type WeaponSelectorProps = {
   disabled?: boolean;
 };
 
+const KINDS = [
+  { kind: "set", label: "Set Skill" },
+  { kind: "group", label: "Group Skill" },
+] as const;
+
 /** Starting Set/Group Skill pieces the optimizer should count from the weapon. */
 export const WeaponSelector = ({
   controller: c,
   disabled = false,
 }: WeaponSelectorProps) => (
   <section aria-label="Weapon skills" className="min-w-0 space-y-2">
-    <div>
-      <Typography as="h2" className="text-sm font-medium text-foreground">
-        Weapon
-      </Typography>
-    </div>
+    <Typography as="h2" className="text-sm font-medium text-foreground">
+      Weapon
+    </Typography>
     <div className="grid gap-3 sm:grid-cols-2">
-      <div className="min-w-0 space-y-1.5">
-        <Typography as="div" className="text-xs text-muted-foreground">
-          Set Skill
-        </Typography>
-        <SkillBonusSelect
-          label="Weapon Set Skill"
-          placeholder="No Set Skill"
-          category="set"
-          value={c.weaponSkills.set}
-          options={c.weaponBonusOptions.set.map((skill) => ({
-            value: skill.name,
-            label: skill.name,
-            icon: skill.icon,
-          }))}
-          onChange={(value) => c.setWeaponSkill("set", value)}
-          disabled={disabled || c.weaponBonusOptions.set.length === 0}
-        />
-      </div>
-      <div className="min-w-0 space-y-1.5">
-        <Typography as="div" className="text-xs text-muted-foreground">
-          Group Skill
-        </Typography>
-        <SkillBonusSelect
-          label="Weapon Group Skill"
-          placeholder="No Group Skill"
-          category="group"
-          value={c.weaponSkills.group}
-          options={c.weaponBonusOptions.group.map((skill) => ({
-            value: skill.name,
-            label: skill.name,
-            icon: skill.icon,
-          }))}
-          onChange={(value) => c.setWeaponSkill("group", value)}
-          disabled={disabled || c.weaponBonusOptions.group.length === 0}
-        />
-      </div>
+      {KINDS.map(({ kind, label }) => {
+        const options = c.weaponBonusOptions[kind];
+        return (
+          <div key={kind} className="min-w-0 space-y-1.5">
+            <Typography as="div" className="text-xs text-muted-foreground">
+              {label}
+            </Typography>
+            <SkillBonusSelect
+              label={`Weapon ${label}`}
+              placeholder={`No ${label}`}
+              category={kind}
+              value={c.weaponSkills[kind]}
+              options={options.map((skill) => ({
+                value: skill.name,
+                label: skill.name,
+                icon: skill.icon,
+              }))}
+              onChange={(value) => c.setWeaponSkill(kind, value)}
+              disabled={disabled || options.length === 0}
+            />
+          </div>
+        );
+      })}
     </div>
   </section>
 );

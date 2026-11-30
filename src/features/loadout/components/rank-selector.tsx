@@ -1,4 +1,5 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SEGMENT_ITEM_CLASS } from "@/components/form/segment-styles";
 import { cn } from "@/lib/utils";
 import type { Rank } from "../types";
 
@@ -21,7 +22,11 @@ export const RankSelector = ({
   disabled,
 }: RankSelectorProps) => {
   return (
-    <div role="group" aria-label="Hunter rank" className="flex shrink-0 items-center justify-start gap-4">
+    <div
+      role="group"
+      aria-label="Hunter rank"
+      className="flex shrink-0 items-center justify-start gap-4"
+    >
       <ToggleGroup
         type="single"
         value={value}
@@ -37,7 +42,8 @@ export const RankSelector = ({
             disabled={!opt.enabled}
             aria-label={opt.enabled ? opt.label : `${opt.label}, coming soon`}
             className={cn(
-              "h-9 min-w-0 gap-2 rounded-sm border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=on]:border-primary/70 data-[state=on]:bg-primary/10 data-[state=on]:text-primary",
+              SEGMENT_ITEM_CLASS,
+              "h-9 gap-2 px-3",
               !opt.enabled &&
                 "cursor-not-allowed border-dashed hover:text-muted-foreground disabled:opacity-100",
             )}

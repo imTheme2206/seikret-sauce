@@ -1,3 +1,4 @@
+import { Kbd } from "@/components/ui/kbd";
 import { Search } from "lucide-react";
 import { useRef } from "react";
 import { Input } from "@/components/ui/input";
@@ -9,10 +10,7 @@ type SkillSearchBarProps = {
 };
 
 /** Filters the visible skill catalog. `/` focuses it from anywhere; Esc clears it. */
-export const SkillSearchBar = ({
-  value,
-  onChange,
-}: SkillSearchBarProps) => {
+export const SkillSearchBar = ({ value, onChange }: SkillSearchBarProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useHotkeys([
@@ -45,9 +43,7 @@ export const SkillSearchBar = ({
         className="h-10 rounded-sm border border-input bg-card pl-9 pr-9 text-sm shadow-none focus-visible:border-primary focus-visible:ring-2 dark:bg-card [&::-webkit-search-cancel-button]:hidden"
       />
       {!value && (
-        <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm border border-border px-1.5 font-mono text-[11px] text-muted-foreground">
-          /
-        </kbd>
+        <Kbd className="absolute right-2.5 top-1/2 -translate-y-1/2">/</Kbd>
       )}
     </div>
   );

@@ -29,19 +29,10 @@ import type {
   PositionKey,
   WeaponKind,
 } from "../types";
-import { decodeTalismanValue, hasAnyPiece, toCreateBody } from "../utils";
+import { decodeTalismanValue, toCreateBody } from "../utils";
 import { useBuildApi } from "./use-build-api";
+import { validateDraft, type DraftErrors } from "../draft-schema";
 
-/** Field-level problems that block saving, keyed by what the page renders them under. */
-export type DraftErrors = {
-  name?: string;
-  equipment?: string;
-};
-
-const validateDraft = (draft: BuildDraft): DraftErrors => ({
-  name: draft.name.trim() ? undefined : "Enter a name for this loadout",
-  equipment: hasAnyPiece(draft) ? undefined : "Equip at least one piece",
-});
 import { useCatalog } from "./use-catalog";
 import { useSavedBuild } from "./use-saved-build";
 
@@ -77,7 +68,12 @@ export const useBuildEditor = (buildId?: string) => {
   }, [buildId, draft]);
 
   useEffect(() => {
-    if (existing.build && !catalog.isLoading && !catalog.error && hydratedId !== existing.build.id) {
+    if (
+      existing.build &&
+      !catalog.isLoading &&
+      !catalog.error &&
+      hydratedId !== existing.build.id
+    ) {
       const hydrated = draftFromBuild(existing.build, {
         armors: catalog.armors,
         decorations: catalog.decorations,
@@ -88,7 +84,16 @@ export const useBuildEditor = (buildId?: string) => {
       setBaseline(hydrated);
       setHydratedId(existing.build.id);
     }
-  }, [existing.build, hydratedId, catalog.isLoading, catalog.error, catalog.armors, catalog.decorations, catalog.weapons, catalog.skillCatalog]);
+  }, [
+    existing.build,
+    hydratedId,
+    catalog.isLoading,
+    catalog.error,
+    catalog.armors,
+    catalog.decorations,
+    catalog.weapons,
+    catalog.skillCatalog,
+  ]);
 
   // Drafts and saved builds from before the Gogma-only bonus rule may pair bonuses with another weapon.
   useEffect(() => {
@@ -205,7 +210,9 @@ export const useBuildEditor = (buildId?: string) => {
 
   /** Copy a saved Artian roll into this build as a snapshot. */
   const setSavedWeapon = (savedWeaponId: string) => {
-    const saved = customWeapons.weapons.find((weapon) => weapon.id === savedWeaponId);
+    const saved = customWeapons.weapons.find(
+      (weapon) => weapon.id === savedWeaponId,
+    );
     if (!saved) return;
     const base = catalog.weapons.find((weapon) => weapon.id === saved.weaponId);
     if (base) setChosenWeaponKind(base.kind);
@@ -433,12 +440,20 @@ export const useBuildEditor = (buildId?: string) => {
     hasRevisionConflict,
     isSaving,
     isLoadingCatalog: catalog.isLoading,
-    isLoadingBuild: Boolean(buildId) && !existing.error && !catalog.error && (existing.isLoading || catalog.isLoading || Boolean(existing.build && hydratedId !== existing.build.id)),
-    loadError: buildId ? existing.error ?? catalog.error : null,
+    isLoadingBuild:
+      Boolean(buildId) &&
+      !existing.error &&
+      !catalog.error &&
+      (existing.isLoading ||
+        catalog.isLoading ||
+        Boolean(existing.build && hydratedId !== existing.build.id)),
+    loadError: buildId ? (existing.error ?? catalog.error) : null,
     bonusOptions,
     savedWeapons: customWeapons.weapons,
     isLoadingSavedWeapons: customWeapons.isLoading,
-    excludedWeaponIds: catalog.weapons.filter((weapon) => weapon.artian).map((weapon) => weapon.id),
+    excludedWeaponIds: catalog.weapons
+      .filter((weapon) => weapon.artian)
+      .map((weapon) => weapon.id),
     weaponCatalog: catalog.weapons,
     artianRules: catalog.artianRules,
     patchDraft,

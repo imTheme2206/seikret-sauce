@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -56,14 +57,15 @@ export const SkillBonusSelect = ({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
+        <Button
+          variant="outline"
           type="button"
           role="combobox"
           aria-expanded={open}
           aria-label={label}
           disabled={disabled}
           className={cn(
-            "flex h-10 w-full min-w-0 items-center gap-2 rounded-sm border border-input bg-background/70 px-3 text-left text-sm outline-none transition-colors hover:border-primary/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
+            "h-10 w-full min-w-0 justify-start gap-2 rounded-sm bg-background/70 px-3 text-left font-normal hover:border-primary/50",
             className,
           )}
         >
@@ -87,13 +89,15 @@ export const SkillBonusSelect = ({
             className="size-3.5 shrink-0 text-muted-foreground"
             aria-hidden="true"
           />
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(92vw,360px)] p-0">
         {/* Plain substring matching keeps search results relevant and predictable. */}
         <Command
           filter={(itemValue, search) =>
-            itemValue.toLocaleLowerCase().includes(search.toLocaleLowerCase().trim())
+            itemValue
+              .toLocaleLowerCase()
+              .includes(search.toLocaleLowerCase().trim())
               ? 1
               : 0
           }
@@ -101,7 +105,9 @@ export const SkillBonusSelect = ({
           <CommandInput placeholder={`Search ${category} skills`} />
           <CommandList className="max-h-72">
             <CommandEmpty>No skill matches that search.</CommandEmpty>
-            <CommandGroup heading={`${category === "set" ? "Set" : "Group"} skills`}>
+            <CommandGroup
+              heading={`${category === "set" ? "Set" : "Group"} skills`}
+            >
               <CommandItem
                 value={`${placeholder} none clear`}
                 onSelect={() => select("__none__")}
@@ -125,9 +131,14 @@ export const SkillBonusSelect = ({
                     label=""
                     className="size-5"
                   />
-                  <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {option.label}
+                  </span>
                   {option.value === value && (
-                    <Check className="size-3.5 text-primary" aria-hidden="true" />
+                    <Check
+                      className="size-3.5 text-primary"
+                      aria-hidden="true"
+                    />
                   )}
                 </CommandItem>
               ))}
