@@ -72,13 +72,13 @@ export const MonsterBrowser = ({
         <>
           <MonsterOverview monster={monster} />
           <Card>
-            <CardHeader>
+            <CardHeader className="px-4 sm:px-6">
               <CardTitle className="font-display tracking-wide">
                 Hitzones
               </CardTitle>
               <CardDescription>{copy.hitzoneDescription}</CardDescription>
             </CardHeader>
-            <CardContent className="overflow-x-auto">
+            <CardContent className="px-4 sm:px-6">
               <HitzoneTable
                 parts={monster.parts}
                 selectedPartId={selectedPartId}

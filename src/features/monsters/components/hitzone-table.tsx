@@ -24,6 +24,13 @@ import {
 import type { DamageType, MonsterPart } from "../types";
 import { DamageTypeIcon } from "./monster-type-icon";
 
+/**
+ * Pins the part name while the value columns scroll sideways on narrow screens.
+ * The opaque fill tracks the row's hover/selected tint so scrolled cells never show through.
+ */
+const STICKY_PART =
+  "sticky left-0 z-10 bg-card group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] group-data-[state=selected]/row:bg-muted";
+
 type HitzoneTableProps = {
   parts: MonsterPart[];
   /** Id of the part currently targeted, if any. */
@@ -64,12 +71,19 @@ export const HitzoneTable = ({
           // Radix reports "" when the active item is clicked again; keep the current type.
           onValueChange={(next) => next && setDamageType(next as DamageType)}
           aria-label="Damage type"
-          className="flex-wrap"
+          // Separate pills instead of one segmented bar: nine labels can't share a
+          // phone-width row, so they sit 3×3 on phones and wrap at their own width above.
+          className="grid w-full grid-cols-3 gap-1 data-[variant=outline]:shadow-none sm:flex sm:w-fit sm:flex-wrap"
         >
           {DAMAGE_TYPES.map(({ type, label }) => {
             const element = ELEMENTS.find((entry) => entry.key === type);
             return (
-              <ToggleGroupItem key={type} value={type} aria-label={label}>
+              <ToggleGroupItem
+                key={type}
+                value={type}
+                aria-label={label}
+                className="h-10 rounded-md data-[variant=outline]:border-l sm:h-8 sm:flex-none sm:px-3"
+              >
                 <DamageTypeIcon type={type} className="size-4 shrink-0" />
                 <span style={element ? { color: element.color } : undefined}>
                   {label}
@@ -82,8 +96,8 @@ export const HitzoneTable = ({
 
       <Table>
         <TableHeader>
-          <TableRow>
-            <TableHead>Part</TableHead>
+          <TableRow className="group/row">
+            <TableHead className={STICKY_PART}>Part</TableHead>
             <TableHead className="text-right">
               <span className="inline-flex items-center justify-end gap-1.5">
                 <Heart className="size-3.5 shrink-0" aria-hidden="true" />
@@ -100,10 +114,16 @@ export const HitzoneTable = ({
                     type === damageType && "text-primary",
                   )}
                   aria-sort={type === damageType ? "descending" : undefined}
+                  title={label}
                 >
+                  {/* Icon-only below lg so the nine value columns stay narrow. */}
                   <span className="inline-flex items-center justify-end gap-1.5">
-                    <DamageTypeIcon type={type} className="size-3.5 shrink-0" />
+                    <DamageTypeIcon
+                      type={type}
+                      className="size-4 shrink-0 lg:size-3.5"
+                    />
                     <span
+                      className="sr-only lg:not-sr-only"
                       style={element ? { color: element.color } : undefined}
                     >
                       {label}
@@ -121,9 +141,15 @@ export const HitzoneTable = ({
             return (
               <TableRow
                 key={part.id}
+                className="group/row"
                 data-state={isSelected ? "selected" : undefined}
               >
-                <TableCell className="font-medium">
+                <TableCell
+                  className={cn(
+                    STICKY_PART,
+                    "min-w-24 max-w-36 whitespace-normal font-medium leading-snug sm:max-w-none sm:whitespace-nowrap",
+                  )}
+                >
                   {labels.get(part.id)}
                 </TableCell>
                 <TableCell className="text-right tabular-nums text-muted-foreground">
@@ -155,9 +181,12 @@ export const HitzoneTable = ({
                     aria-pressed={isSelected}
                     aria-label={`Target ${labels.get(part.id)}`}
                     onClick={() => onSelectPart(isSelected ? null : part.id)}
+                    className="max-sm:size-9 max-sm:px-0"
                   >
                     <Crosshair className="size-3.5" aria-hidden="true" />
-                    {isSelected ? "Targeted" : "Target"}
+                    <span className="hidden sm:inline">
+                      {isSelected ? "Targeted" : "Target"}
+                    </span>
                   </Button>
                 </TableCell>
               </TableRow>

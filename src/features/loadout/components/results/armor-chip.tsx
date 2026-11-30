@@ -16,11 +16,12 @@ export const ArmorChip = ({ piece, slotIndex, rarity }: ArmorChipProps) => {
   const position = EQUIPMENT_POSITIONS[slotIndex] ?? "head";
 
   return (
-    <div className="relative flex min-w-0 max-w-44 flex-1 flex-col items-center justify-center gap-2 overflow-hidden border-l border-border/60 px-2 py-1 first:border-l-0">
+    // Dividers sit between columns only: every 3rd chip starts a new row on phones.
+    <div className="relative flex min-w-0 flex-col items-center justify-start gap-1.5 overflow-hidden border-l border-border/60 px-2 py-1 max-sm:nth-[3n+1]:border-l-0 sm:first:border-l-0">
       <SlotIcon position={position} color={color} size={28} />
       <Typography
         as="span"
-        className="w-full truncate text-center text-xs text-foreground"
+        className="line-clamp-2 min-h-[2lh] w-full break-words text-center text-xs leading-tight text-foreground"
         title={piece}
       >
         {shortArmorName(piece)}

@@ -53,7 +53,7 @@ export const ResultCard = ({
       >
         <CollapsibleTrigger
           className={cn(
-            "flex min-h-28 w-full flex-wrap items-center gap-4 px-4 py-4 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:flex-nowrap md:px-5",
+            "flex min-h-28 w-full flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:px-5 lg:flex-nowrap lg:gap-4",
             isExpanded ? "bg-primary/[0.05]" : "hover:bg-accent/60",
           )}
         >
@@ -67,7 +67,8 @@ export const ResultCard = ({
             </Typography>
           </div>
 
-          <div className="order-3 flex min-w-0 w-full flex-1 gap-1 overflow-hidden md:order-none">
+          {/* Phones: 3×2 grid. Tablets: one full-width row of six. Desktop: inline with the stats. */}
+          <div className="order-3 grid w-full min-w-0 basis-full grid-cols-3 gap-y-3 sm:grid-cols-6 sm:gap-y-0 lg:order-none lg:flex-1 lg:basis-auto">
             {result.armorNames.map((piece, slotIndex) => (
               <ArmorChip
                 key={`${piece}:${slotIndex}`}
@@ -77,7 +78,7 @@ export const ResultCard = ({
               />
             ))}
           </div>
-          <div className="ml-auto flex shrink-0 flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums text-muted-foreground md:ml-0 md:w-36 md:flex-col md:gap-1">
+          <div className="ml-auto flex shrink-0 flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums text-muted-foreground lg:ml-0 lg:w-36 lg:flex-col lg:gap-1">
             <span>
               {skillCount} {skillCount === 1 ? "skill" : "skills"}
             </span>
@@ -102,7 +103,7 @@ export const ResultCard = ({
         </CollapsibleTrigger>
 
         <CollapsibleContent>
-          <div className="space-y-5 border-t border-border px-5 py-5 md:px-8">
+          <div className="space-y-5 border-t border-border px-4 py-5 md:px-8">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <DecorationList decorations={result.decoNames} />
               <SkillBreakdown
@@ -122,7 +123,7 @@ export const ResultCard = ({
                 size="sm"
                 disabled={saveDisabled}
                 onClick={() => void onSave()}
-                className="shadow-none"
+                className="shadow-none max-sm:h-10 max-sm:w-full"
               >
                 {isSaving ? (
                   <Spinner aria-hidden="true" />
