@@ -32,15 +32,29 @@ The app is organized by ownership:
 | Location | Responsibility |
 | --- | --- |
 | `src/components/ui/` | Shadcn/Radix primitives; keep product state and domain copy out of these files. |
-| `src/components/layout/` | Shared navigation and page frames. |
-| `src/components/feedback/` | Shared empty and error presentation. |
-| `src/components/gear/` | Reusable equipment visuals used by multiple features. |
+| `src/components/layout/` | Navigation, page frames, section headers and the shared panel surface. |
+| `src/components/feedback/` | Empty, error, sign-in, screen-loading and delete-confirmation states. |
+| `src/components/form/` | Form building blocks: counted text field, field errors, form alerts. |
+| `src/components/gear/` | Equipment visuals shared across features (icons, rarity, slots, glyphs). |
 | `src/components/providers/` | App-wide React providers. |
-| `src/features/*/` | Feature pages, components, hooks, and types. |
+| `src/hooks/` | App-wide hooks (auth, API client, toasts, hotkeys, confirmed delete). |
+| `src/lib/` | App-wide helpers: API/env/Supabase setup, Yup validation helper; `lib/game/` holds MH Wilds reference data. |
 | `styles/globals.css` | Semantic Shadcn color and radius tokens for both themes. |
 
+Every feature in `src/features/<name>/` uses the same layout:
+
+| Folder | Holds |
+| --- | --- |
+| `pages/` | Route components: thin, they wire sections together. |
+| `components/<area>/` | UI grouped by job, e.g. builds has `editor/`, `equipment/`, `gear/`, `hub/`, `status/`; loadout has `settings/`, `skills/`, `results/`. |
+| `hooks/` | State and data hooks, one per concern. |
+| `lib/<topic>/` | Pure logic and Yup schemas, each next to its test. |
+| `types.ts`, `config.ts`, `index.ts` | Domain types, constants, and the feature's public exports. |
+
+`features/damage/` follows the same pattern, with the calculation itself in `engine/`.
+
 For the optimizer, `use-loadout-optimizer.ts` owns selection, persistence, and
-search state. `loadout-optimizer.tsx` composes the screen. Components under
+search state. `pages/loadout-optimizer.tsx` composes the screen. Components under
 `features/loadout/components/` only render that state and call controller actions.
 Keep new optimizer controls there instead of adding feature-specific behavior to
 `components/ui/`.

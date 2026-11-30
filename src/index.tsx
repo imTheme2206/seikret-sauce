@@ -1,10 +1,14 @@
 import { serve } from "bun";
-import index from "./index.html";
+import index from "@/index.html";
 
 const server = serve({
   routes: {
     // Serve static assets from public/ (icons, favicon, robots.txt, ...).
-    "/favicon.svg": () => new Response(Bun.file("public/favicon.svg")),
+    // Linked icons are bundled from src/ with index.html; browsers and crawlers
+    // still ask for /favicon.ico directly, and the manifest's icons live in public/.
+    "/favicon.ico": () => new Response(Bun.file("public/favicon.ico")),
+    "/icon-192.png": () => new Response(Bun.file("public/icon-192.png")),
+    "/icon-512.png": () => new Response(Bun.file("public/icon-512.png")),
     "/images/*": (req) => {
       const path = new URL(req.url).pathname;
       return new Response(Bun.file(`public${path}`));

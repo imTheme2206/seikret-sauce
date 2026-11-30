@@ -1,1 +1,1 @@
-export { TalismansTab } from "./components/talismans-tab";
+export { TalismansPage } from "./pages/talismans-page";

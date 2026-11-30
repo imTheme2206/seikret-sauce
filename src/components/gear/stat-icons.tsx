@@ -2,7 +2,7 @@ import {
   DEFENSE_ICON,
   type ElementConfig,
   type SpecialEffectConfig,
-} from "@/lib/mh-wilds";
+} from "@/lib/game/mh-wilds";
 import { cn } from "@/lib/utils";
 
 type StatIconProps = {

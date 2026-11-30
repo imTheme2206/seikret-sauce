@@ -1,4 +1,4 @@
-import type { DecorationColor } from "@/lib/decoration-sprite";
+import type { DecorationColor } from "@/lib/game/decoration-sprite";
 /**
  * Domain types for the Builds feature.
  *
@@ -8,7 +8,7 @@ import type { DecorationColor } from "@/lib/decoration-sprite";
  * in-progress UI state that has no server representation until save.
  */
 
-import type { ElementalDefenses } from "@/lib/mh-wilds";
+import type { ElementalDefenses } from "@/lib/game/mh-wilds";
 import type { SkillCatalogResponse } from "@/features/skills/skill-catalog";
 import type { paths } from "@/vendor/openapi";
 
@@ -134,11 +134,7 @@ export type ArtianElement =
   | "sleep"
   | "blast";
 export type ArtianReinforcementType =
-  | "attack"
-  | "affinity"
-  | "element"
-  | "sharpness"
-  | "ammo";
+  "attack" | "affinity" | "element" | "sharpness" | "ammo";
 export type ArtianReinforcementLevel = "I" | "II" | "III" | "EX";
 export type ArtianReinforcement = {
   type: ArtianReinforcementType;

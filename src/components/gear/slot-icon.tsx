@@ -1,10 +1,10 @@
-import ArmsSVG from "@/svg/ArmsSvg";
-import ChestSVG from "@/svg/ChestSvg";
-import HeadSVG from "@/svg/HeadSvg";
-import LegsSVG from "@/svg/LegsSvg";
-import TalismanSVG from "@/svg/TalismanSvg";
-import WaistSVG from "@/svg/WaistSvg";
-import type { EquipmentPosition } from "@/lib/mh-wilds";
+import ArmsSVG from "@/components/gear/glyphs/ArmsSvg";
+import ChestSVG from "@/components/gear/glyphs/ChestSvg";
+import HeadSVG from "@/components/gear/glyphs/HeadSvg";
+import LegsSVG from "@/components/gear/glyphs/LegsSvg";
+import TalismanSVG from "@/components/gear/glyphs/TalismanSvg";
+import WaistSVG from "@/components/gear/glyphs/WaistSvg";
+import type { EquipmentPosition } from "@/lib/game/mh-wilds";
 
 const GLYPHS: Record<EquipmentPosition, (color: string) => React.ReactNode> = {
   head: (color) => <HeadSVG color={color} />,

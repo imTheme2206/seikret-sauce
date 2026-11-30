@@ -17,6 +17,9 @@ const badgeVariants = cva(
         outline:
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+        // App-specific: quiet bordered status tags (shared, stale catalog).
+        status: "rounded-sm border-primary/30 bg-primary/10 text-primary",
+        warning: "rounded-sm border-warning/30 bg-warning/10 text-warning",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
       },
     },

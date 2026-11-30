@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CATEGORY_CONFIG, CATEGORY_ORDER, categoryOf } from "../config";
-import { loadOptimizerParams, saveOptimizerParams } from "../persistence";
+import { loadOptimizerParams, saveOptimizerParams } from "../lib/persistence";
 import type {
   GroupedSkills,
   PoolSkill,
@@ -60,7 +60,9 @@ export const useLoadoutOptimizer = ({
   // skills, rank and starting Set/Group pieces they last picked.
   const [persisted] = useState(loadOptimizerParams);
 
-  const [selected, setSelected] = useState<SelectedSkillMap>(persisted.selected);
+  const [selected, setSelected] = useState<SelectedSkillMap>(
+    persisted.selected,
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<SkillCategory>("armor");
   const [expanded, setExpanded] = useState<Set<number>>(new Set());

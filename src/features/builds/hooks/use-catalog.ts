@@ -4,7 +4,7 @@ import {
   type SkillCatalog as SharedSkillCatalog,
 } from "@/features/skills/skill-catalog";
 import { useApi } from "@/hooks/use-api";
-import { toBuildApiError } from "../errors";
+import { toBuildApiError } from "../lib/errors";
 import { buildKeys } from "./keys";
 import type { Armor, ArtianRules, Decoration, Weapon } from "../types";
 
@@ -86,7 +86,8 @@ export const useCatalog = (): BuildCatalog => {
     buildKeys.catalog("armors"),
     async () => {
       try {
-        return (await api("/api/mh-wilds/armors").method("get").create()({})).data;
+        return (await api("/api/mh-wilds/armors").method("get").create()({}))
+          .data;
       } catch (error) {
         throw toBuildApiError(error);
       }
@@ -98,8 +99,9 @@ export const useCatalog = (): BuildCatalog => {
     buildKeys.catalog("decorations"),
     async () => {
       try {
-        return (await api("/api/mh-wilds/decorations").method("get").create()({}))
-          .data;
+        return (
+          await api("/api/mh-wilds/decorations").method("get").create()({})
+        ).data;
       } catch (error) {
         throw toBuildApiError(error);
       }

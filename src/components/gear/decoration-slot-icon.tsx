@@ -1,4 +1,8 @@
-import { SPRITE, spriteFrame, type DecorationColor } from "@/lib/decoration-sprite";
+import {
+  SPRITE,
+  spriteFrame,
+  type DecorationColor,
+} from "@/lib/game/decoration-sprite";
 
 type DecorationSlotIconProps = {
   /** Socket size, 1–4. */

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -13,7 +14,7 @@ import {
 } from "@/components/ui/popover";
 import { CATEGORY_CONFIG, CATEGORY_ORDER } from "@/features/loadout/config";
 import type { CatalogSkill } from "@/features/skills/skill-catalog";
-import { SkillGlyph } from "@/features/skills/skill-glyph";
+import { SkillGlyph } from "@/features/skills/components/skill-glyph";
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { useState } from "react";
@@ -49,7 +50,8 @@ export const SkillCombobox = ({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
+        <Button
+          variant="outline"
           id={id}
           type="button"
           role="combobox"
@@ -58,10 +60,7 @@ export const SkillCombobox = ({
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           disabled={disabled}
-          className={cn(
-            "flex h-10 w-full min-w-0 items-center gap-2 rounded-sm border border-input bg-background/70 px-3 text-left text-sm outline-none transition-colors hover:border-primary/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
-            invalid && "border-destructive",
-          )}
+          className="h-10 w-full min-w-0 justify-start gap-2 rounded-sm bg-background/70 px-3 text-left font-normal hover:border-primary/50"
         >
           {selected ? (
             <SkillGlyph
@@ -84,7 +83,7 @@ export const SkillCombobox = ({
             className="size-3.5 shrink-0 text-muted-foreground"
             aria-hidden="true"
           />
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(92vw,360px)] p-0">
         {/* Plain substring match — cmdk's default fuzzy scoring surfaces unrelated skills. */}

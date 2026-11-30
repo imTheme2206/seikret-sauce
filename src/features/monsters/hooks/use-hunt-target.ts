@@ -3,7 +3,7 @@ import {
   loadWorkingTarget,
   saveWorkingTarget,
   type HuntTarget,
-} from "@/features/builds/working-build";
+} from "@/features/builds/lib/draft/working-build";
 
 /**
  * The hunter's chosen target, persisted with the Working Build
