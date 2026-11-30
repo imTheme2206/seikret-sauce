@@ -2,7 +2,7 @@ import type { EditorArtianPanel, Weapon } from "@/features/builds/types";
 import {
   WEAPON_ERROR_ORDER,
   weaponSelectionSchema,
-} from "@/features/builds/weapon-schema";
+} from "@/features/builds/lib/weapon/weapon-schema";
 import { collectErrors, firstError } from "@/lib/validation";
 import { mixed, object, string } from "yup";
 

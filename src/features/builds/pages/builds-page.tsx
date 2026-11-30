@@ -1,7 +1,7 @@
 import { Boxes, Users } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-layout";
 import { PageHeader } from "@/components/layout/page-header";
-import { BuildsHub } from "../components/builds-hub";
+import { BuildsHub } from "../components/hub/builds-hub";
 import type { BuildsView } from "../hooks/use-builds-hub";
 
 const HEADERS = {

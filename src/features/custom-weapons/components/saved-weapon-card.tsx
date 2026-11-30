@@ -2,14 +2,17 @@ import { Spinner } from "@/components/ui/spinner";
 import { IconTile } from "@/components/gear/icon-tile";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
-import { buildArtianPanel, effectiveWeapon } from "@/features/builds/artian";
-import { artianFamilyLabel } from "@/features/builds/artian-labels";
-import { ArtianConfigBadges } from "@/features/builds/components/artian-config-badges";
-import { DamageDialog } from "@/features/builds/components/damage-dialog";
-import { HunterPanel } from "@/features/builds/components/hunter-panel";
-import { RarityPips } from "@/features/builds/components/rarity-pips";
-import { WeaponKindImage } from "@/features/builds/components/weapon-kind-image";
-import { WeaponStatusDetail } from "@/features/builds/components/weapon-status-detail";
+import {
+  buildArtianPanel,
+  effectiveWeapon,
+} from "@/features/builds/lib/artian/artian";
+import { artianFamilyLabel } from "@/features/builds/lib/artian/artian-labels";
+import { ArtianConfigBadges } from "@/features/builds/components/gear/artian-config-badges";
+import { DamageDialog } from "@/features/damage/components/damage-dialog";
+import { HunterPanel } from "@/components/layout/hunter-panel";
+import { RarityPips } from "@/components/gear/rarity-pips";
+import { WeaponKindImage } from "@/features/builds/components/gear/weapon-kind-image";
+import { WeaponStatusDetail } from "@/features/builds/components/status/weapon-status-detail";
 import type { ArtianRules, Weapon } from "@/features/builds/types";
 import type { SkillCatalog } from "@/features/skills/skill-catalog";
 import { Swords, Trash2 } from "lucide-react";

@@ -8,7 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { BuildEditorController } from "../../hooks/use-build-editor";
+import type { BuildEditorController } from "../../hooks/editor/use-build-editor";
 
 type EditorDialogsProps = {
   controller: BuildEditorController;

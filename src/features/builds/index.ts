@@ -1,4 +1,4 @@
-export { BuildsHub } from "./components/builds-hub";
+export { BuildsHub } from "./components/hub/builds-hub";
 export { BuildDetailPage } from "./pages/build-detail-page";
 export { BuildEditorPage } from "./pages/build-editor-page";
 export { BuildsPage } from "./pages/builds-page";

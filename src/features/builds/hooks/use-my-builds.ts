@@ -1,7 +1,7 @@
 import useSWR from "swr";
 import { useApi } from "@/hooks/use-api";
 import { useAuth } from "@/hooks/use-auth";
-import { toBuildApiError } from "../errors";
+import { toBuildApiError } from "../lib/errors";
 import { buildKeys } from "./keys";
 import type { BuildSummary } from "../types";
 
@@ -15,7 +15,8 @@ export const useMyBuilds = () => {
     key,
     async () => {
       try {
-        return (await api("/api/mh-wilds/builds").method("get").create()({})).data;
+        return (await api("/api/mh-wilds/builds").method("get").create()({}))
+          .data;
       } catch (error) {
         throw toBuildApiError(error);
       }

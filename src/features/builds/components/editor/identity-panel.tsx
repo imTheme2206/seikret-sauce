@@ -3,9 +3,9 @@ import { Toggle } from "@/components/ui/toggle";
 import { Typography } from "@/components/ui/typography";
 import { Share2, Sparkles } from "lucide-react";
 import { DRAFT_LIMITS } from "../../config";
-import type { BuildEditorController } from "../../hooks/use-build-editor";
-import { HunterPanel } from "../hunter-panel";
-import { PanelHeading } from "../panel-heading";
+import type { BuildEditorController } from "../../hooks/editor/use-build-editor";
+import { HunterPanel } from "@/components/layout/hunter-panel";
+import { PanelHeading } from "@/components/layout/panel-heading";
 
 type IdentityPanelProps = {
   controller: BuildEditorController;

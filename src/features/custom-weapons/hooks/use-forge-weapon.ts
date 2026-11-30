@@ -5,8 +5,8 @@ import type {
   EditorWeaponSelection,
   WeaponKind,
 } from "@/features/builds/types";
-import { buildWeaponRowFor } from "@/features/builds/weapon-rows";
-import { equipWeapon } from "@/features/builds/weapon-selection";
+import { buildWeaponRowFor } from "@/features/builds/lib/weapon/weapon-rows";
+import { equipWeapon } from "@/features/builds/lib/weapon/weapon-selection";
 import { toast } from "@/hooks/use-toast";
 import { useMemo, useState } from "react";
 import { forgeIssue } from "../lib/forge-issue";

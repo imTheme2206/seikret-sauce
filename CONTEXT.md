@@ -89,7 +89,7 @@ from one catalog rather than fetching or reclassifying the same definitions inde
   does not seat jewels in the weapon either (its slots are shown read-only).
 - Optimizer state saved before #04 stored bare bonus names (`weapon: {set, group}`); those cannot be mapped
   to a weapon, so on load the weapon resets to "none" while the saved skills and rank are kept
-  (`loadout/persistence.ts`).
+  (`loadout/lib/persistence.ts`).
 - In the Build Editor the **Weapon** (type, then item) and the weapon Set/Group Bonus pair are separate rows;
   picking a **Weapon** does not change the bonus pair.
 

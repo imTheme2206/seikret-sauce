@@ -6,8 +6,8 @@ import {
 } from "@/components/ui/collapsible";
 import { Typography } from "@/components/ui/typography";
 import { ChevronDown, Sparkles } from "lucide-react";
-import type { BuildEditorController } from "../../hooks/use-build-editor";
-import { HunterStatusPanel } from "../hunter-status-panel";
+import type { BuildEditorController } from "../../hooks/editor/use-build-editor";
+import { HunterStatusPanel } from "../status/hunter-status-panel";
 import { IconTile } from "@/components/gear/icon-tile";
 
 type MobileBuildSummaryProps = {

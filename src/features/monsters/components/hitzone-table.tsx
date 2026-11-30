@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Typography } from "@/components/ui/typography";
-import { ELEMENTS } from "@/lib/mh-wilds";
+import { ELEMENTS } from "@/lib/game/mh-wilds";
 import { cn } from "@/lib/utils";
 import { Crosshair, Heart } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -20,7 +20,7 @@ import {
   partLabels,
   sortPartsBy,
   WEAK_POINT_THRESHOLD,
-} from "../hitzone";
+} from "../lib/hitzone";
 import type { DamageType, MonsterPart } from "../types";
 import { DamageTypeIcon } from "./monster-type-icon";
 
@@ -42,12 +42,18 @@ export const HitzoneTable = ({
 }: HitzoneTableProps) => {
   const [damageType, setDamageType] = useState<DamageType>("slash");
   const labels = useMemo(() => partLabels(parts), [parts]);
-  const rows = useMemo(() => sortPartsBy(parts, damageType), [parts, damageType]);
+  const rows = useMemo(
+    () => sortPartsBy(parts, damageType),
+    [parts, damageType],
+  );
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <Typography as="div" className="text-xs font-medium text-muted-foreground">
+        <Typography
+          as="div"
+          className="text-xs font-medium text-muted-foreground"
+        >
           Sort and highlight by damage type
         </Typography>
         <ToggleGroup
@@ -65,7 +71,9 @@ export const HitzoneTable = ({
             return (
               <ToggleGroupItem key={type} value={type} aria-label={label}>
                 <DamageTypeIcon type={type} className="size-4 shrink-0" />
-                <span style={element ? { color: element.color } : undefined}>{label}</span>
+                <span style={element ? { color: element.color } : undefined}>
+                  {label}
+                </span>
               </ToggleGroupItem>
             );
           })}
@@ -95,7 +103,9 @@ export const HitzoneTable = ({
                 >
                   <span className="inline-flex items-center justify-end gap-1.5">
                     <DamageTypeIcon type={type} className="size-3.5 shrink-0" />
-                    <span style={element ? { color: element.color } : undefined}>
+                    <span
+                      style={element ? { color: element.color } : undefined}
+                    >
                       {label}
                     </span>
                   </span>
@@ -113,7 +123,9 @@ export const HitzoneTable = ({
                 key={part.id}
                 data-state={isSelected ? "selected" : undefined}
               >
-                <TableCell className="font-medium">{labels.get(part.id)}</TableCell>
+                <TableCell className="font-medium">
+                  {labels.get(part.id)}
+                </TableCell>
                 <TableCell className="text-right tabular-nums text-muted-foreground">
                   {part.health ?? "-"}
                 </TableCell>
@@ -127,7 +139,9 @@ export const HitzoneTable = ({
                         "text-right tabular-nums",
                         type === damageType && "bg-primary/5",
                         weak && "bg-primary/20 font-semibold text-primary",
-                        !weak && part.multipliers[type] === 0 && "text-muted-foreground",
+                        !weak &&
+                          part.multipliers[type] === 0 &&
+                          "text-muted-foreground",
                       )}
                     >
                       {formatMultiplier(part.multipliers[type])}
@@ -153,9 +167,13 @@ export const HitzoneTable = ({
       </Table>
 
       <Typography className="text-xs text-muted-foreground">
-        <Crosshair className="mr-1 inline size-3.5 align-[-2px]" aria-hidden="true" />
+        <Crosshair
+          className="mr-1 inline size-3.5 align-[-2px]"
+          aria-hidden="true"
+        />
         Highlighted cells are weak points: a multiplier of{" "}
-        {formatMultiplier(WEAK_POINT_THRESHOLD)} or more for the selected damage type.
+        {formatMultiplier(WEAK_POINT_THRESHOLD)} or more for the selected damage
+        type.
       </Typography>
     </div>
   );

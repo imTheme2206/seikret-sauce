@@ -11,17 +11,17 @@ import {
   History,
   ScrollText,
 } from "lucide-react";
-import { BuildStatusTags } from "../components/build-meta";
-import { DamageDialog } from "../components/damage-dialog";
-import { damageWeaponFromSnapshot } from "../efr-view";
-import { ScreenError, ScreenLoader } from "../components/builds-states";
-import { CopyBuildLinkButton } from "../components/copy-build-link-button";
-import { EquippedGearRow } from "../components/equipped-gear-row";
-import { EquippedWeaponRow } from "../components/equipped-weapon-row";
-import { HunterStatusPanel } from "../components/hunter-status-panel";
+import { BuildStatusTags } from "../components/hub/build-meta";
+import { DamageDialog } from "@/features/damage/components/damage-dialog";
+import { damageWeaponFromSnapshot } from "@/features/damage/lib/efr-view";
+import { ScreenError, ScreenLoader } from "@/components/feedback/screen-states";
+import { CopyBuildLinkButton } from "../components/hub/copy-build-link-button";
+import { EquippedGearRow } from "../components/gear/equipped-gear-row";
+import { EquippedWeaponRow } from "../components/gear/equipped-weapon-row";
+import { HunterStatusPanel } from "../components/status/hunter-status-panel";
 import { POSITION_KEYS } from "../config";
 import { useBuildDetail } from "../hooks/use-build-detail";
-import { formatBuildDate } from "../utils";
+import { formatBuildDate } from "../lib/utils";
 
 type BuildDetailPageProps = {
   buildId: string;

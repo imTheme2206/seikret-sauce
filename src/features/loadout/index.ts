@@ -1,4 +1,4 @@
-export { LoadoutOptimizer } from "./loadout-optimizer";
+export { LoadoutOptimizer } from "./pages/loadout-optimizer";
 export type {
   ElementalDefenses,
   GroupedSkills,

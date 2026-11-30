@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useBuildApi } from "@/features/builds/hooks/use-build-api";
-import { buildErrorMessage } from "@/features/builds/errors";
+import { buildErrorMessage } from "@/features/builds/lib/errors";
 import type { ImportBuildBody } from "@/features/builds/types";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "@/hooks/use-toast";
-import { resultName } from "../utils";
+import { resultName } from "../lib/utils";
 import type { LoadoutResult, SelectedSkill, WeaponSkills } from "../types";
 
 /**

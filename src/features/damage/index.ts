@@ -1,4 +1,4 @@
-export { computeEfr } from "./efr";
+export { computeEfr } from "./engine/efr";
 export type {
   Bonuses,
   EfrInput,
@@ -6,15 +6,15 @@ export type {
   EfrWeapon,
   SkillPart,
   SkillRow,
-} from "./efr";
+} from "./engine/efr";
 export {
   NOT_MODELLED_SKILLS,
   MODELLED_SKILLS,
   SKILL_EFFECTS,
   entriesFor,
   uptimeKey,
-} from "./skill-effects";
-export { GAME_VERSION, RETRIEVED_AT, SHARPNESS_COLORS } from "./tables";
-export { adaptWeapon, maxSharpnessColor } from "./weapon";
-export type { CatalogWeaponLike, WeaponAdaptation } from "./weapon";
-export type { PartMultipliers, SharpnessColor } from "./types";
+} from "./engine/skill-effects";
+export { GAME_VERSION, RETRIEVED_AT, SHARPNESS_COLORS } from "./engine/tables";
+export { adaptWeapon, maxSharpnessColor } from "./engine/weapon";
+export type { CatalogWeaponLike, WeaponAdaptation } from "./engine/weapon";
+export type { PartMultipliers, SharpnessColor } from "./engine/types";

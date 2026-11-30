@@ -4,20 +4,20 @@ import {
   createRouter,
   Outlet,
 } from "@tanstack/react-router";
-import { ThemeProvider } from "./components/providers/theme-provider";
-import { AppHeader } from "./components/layout/app-header";
-import { PageLayout } from "./components/layout/page-layout";
-import { Toaster } from "./components/ui/toaster";
-import { HomePage } from "./features/home";
-import { LoadoutOptimizer } from "./features/loadout";
-import { MonstersPage } from "./features/monsters";
-import { TalismansPage } from "./features/talismans";
-import { CustomWeaponsPage } from "./features/custom-weapons";
+import { ThemeProvider } from "@/components/providers/theme-provider";
+import { AppHeader } from "@/components/layout/app-header";
+import { PageLayout } from "@/components/layout/page-layout";
+import { Toaster } from "@/components/ui/toaster";
+import { HomePage } from "@/features/home";
+import { LoadoutOptimizer } from "@/features/loadout";
+import { MonstersPage } from "@/features/monsters";
+import { TalismansPage } from "@/features/talismans";
+import { CustomWeaponsPage } from "@/features/custom-weapons";
 import {
   BuildDetailPage,
   BuildEditorPage,
   BuildsPage,
-} from "./features/builds";
+} from "@/features/builds";
 
 /** Shared shell (theme, header + nav) for every route. */
 const rootRoute = createRootRoute({

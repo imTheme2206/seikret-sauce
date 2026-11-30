@@ -1,11 +1,11 @@
 import { Typography } from "@/components/ui/typography";
-import { savedWeaponIdFromOptionValue } from "@/features/custom-weapons/picker-options";
+import { savedWeaponIdFromOptionValue } from "@/features/custom-weapons/lib/picker-options";
 import { Link } from "@tanstack/react-router";
-import type { BuildEditorController } from "../../hooks/use-build-editor";
-import { useWeaponPickerRow } from "../../hooks/use-weapon-picker-row";
-import { EditorGearRowCard } from "../editor-gear-row";
-import { EditorWeaponCard } from "../editor-weapon-card";
-import { WeaponBonusRow } from "../weapon-bonus-row";
+import type { BuildEditorController } from "../../hooks/editor/use-build-editor";
+import { useWeaponPickerRow } from "../../hooks/editor/use-weapon-picker-row";
+import { EditorGearRowCard } from "../equipment/editor-gear-row";
+import { EditorWeaponCard } from "../equipment/editor-weapon-card";
+import { WeaponBonusRow } from "../equipment/weapon-bonus-row";
 import { EquipmentHeading } from "./equipment-heading";
 
 type EquipmentSectionProps = {

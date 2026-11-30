@@ -9,10 +9,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Typography } from "@/components/ui/typography";
-import { EditorWeaponCard } from "@/features/builds/components/editor-weapon-card";
-import { HunterPanel } from "@/features/builds/components/hunter-panel";
-import { WeaponStatusDetail } from "@/features/builds/components/weapon-status-detail";
-import type { BonusOption } from "@/features/builds/components/weapon-bonus-row";
+import { EditorWeaponCard } from "@/features/builds/components/equipment/editor-weapon-card";
+import { HunterPanel } from "@/components/layout/hunter-panel";
+import { WeaponStatusDetail } from "@/features/builds/components/status/weapon-status-detail";
+import type { BonusOption } from "@/features/builds/components/equipment/weapon-bonus-row";
 import type { ForgeWeaponController } from "../hooks/use-forge-weapon";
 import { FORGE_NAME_LIMIT } from "../lib/forge-issue";
 

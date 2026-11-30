@@ -2,7 +2,7 @@ import { SectionHeader } from "@/components/layout/section-header";
 import { CircleAlert, ListChecks } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { POSITION_KEYS } from "../../config";
-import type { BuildEditorController } from "../../hooks/use-build-editor";
+import type { BuildEditorController } from "../../hooks/editor/use-build-editor";
 import { equippedCount } from "./equipped-count";
 
 type EquipmentHeadingProps = {

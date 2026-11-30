@@ -8,7 +8,7 @@
  * "restoring" a transport/domain split here.
  */
 
-import type { ElementalDefenses } from "@/lib/mh-wilds";
+import type { ElementalDefenses } from "@/lib/game/mh-wilds";
 import type {
   CatalogSkill,
   GroupedSkills as SharedGroupedSkills,
@@ -51,7 +51,7 @@ export type Rank = "low" | "high" | "master";
  * Elemental defense totals summed over the five body pieces (talisman excluded).
  * Re-exported from the shared domain module, which the Builds feature also uses.
  */
-export type { ElementalDefenses } from "@/lib/mh-wilds";
+export type { ElementalDefenses } from "@/lib/game/mh-wilds";
 
 /**
  * One optimized armour loadout returned by `POST /api/mh-wilds/search`.
@@ -78,7 +78,8 @@ export type LoadoutResult = {
 export type SearchStatus = "idle" | "searching" | "success" | "empty" | "error";
 
 /** How a search failed — drives which message the results panel shows. */
-export type SearchErrorKind = "rate-limit" | "validation" | "network" | "timeout";
+export type SearchErrorKind =
+  "rate-limit" | "validation" | "network" | "timeout";
 
 export type SearchError = {
   kind: SearchErrorKind;

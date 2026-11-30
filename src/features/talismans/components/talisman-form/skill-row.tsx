@@ -1,7 +1,7 @@
 import { FieldError } from "@/components/form/field-error";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
-import { SkillLevelControl } from "@/features/loadout/components/skill-level-stepper";
+import { SkillLevelControl } from "@/features/loadout/components/skills/skill-level-stepper";
 import { CATEGORY_CONFIG } from "@/features/loadout/config";
 import type { CatalogSkill } from "@/features/skills/skill-catalog";
 import { X } from "lucide-react";

@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "@/hooks/use-toast";
-import { buildErrorMessage } from "../errors";
+import { buildErrorMessage } from "../lib/errors";
 import { useBuildApi } from "./use-build-api";
 import { useMyBuilds } from "./use-my-builds";
 import { useSharedBuilds } from "./use-shared-builds";

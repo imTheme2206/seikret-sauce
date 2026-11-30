@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/popover";
 import { CATEGORY_CONFIG, CATEGORY_ORDER } from "@/features/loadout/config";
 import type { CatalogSkill } from "@/features/skills/skill-catalog";
-import { SkillGlyph } from "@/features/skills/skill-glyph";
+import { SkillGlyph } from "@/features/skills/components/skill-glyph";
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { useState } from "react";

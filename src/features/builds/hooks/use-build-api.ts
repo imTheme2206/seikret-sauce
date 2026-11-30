@@ -1,6 +1,6 @@
 import { mutate as mutateCache } from "swr";
 import { useApi } from "@/hooks/use-api";
-import { toBuildApiError } from "../errors";
+import { toBuildApiError } from "../lib/errors";
 import { buildKeyMatchers, buildKeys } from "./keys";
 import type {
   BuildMetadataPatch,
@@ -106,12 +106,15 @@ export const useBuildApi = () => {
     }
   };
 
-  const fetchSharedBuilds = async (cursor?: string): Promise<SharedBuildPage> => {
+  const fetchSharedBuilds = async (
+    cursor?: string,
+  ): Promise<SharedBuildPage> => {
     try {
       return (
-        await api("/api/mh-wilds/builds/shared")
-          .method("get")
-          .create()({ limit: SHARED_PAGE_SIZE, cursor })
+        await api("/api/mh-wilds/builds/shared").method("get").create()({
+          limit: SHARED_PAGE_SIZE,
+          cursor,
+        })
       ).data;
     } catch (error) {
       throw toBuildApiError(error);

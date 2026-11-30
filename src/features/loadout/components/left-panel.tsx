@@ -2,10 +2,10 @@ import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import type { LoadoutOptimizerController } from "../hooks/use-loadout-optimizer";
 import { FindLoadoutsButton } from "./find-loadouts-button";
-import { RankSelector } from "./rank-selector";
-import { SkillPool } from "./skill-pool";
-import { SkillSearchBar } from "./skill-search-bar";
-import { WeaponSelector } from "./weapon-selector";
+import { RankSelector } from "./settings/rank-selector";
+import { SkillPool } from "./skills/skill-pool";
+import { SkillSearchBar } from "./skills/skill-search-bar";
+import { WeaponSelector } from "./settings/weapon-selector";
 
 type LeftPanelProps = {
   controller: LoadoutOptimizerController;

@@ -1,5 +1,5 @@
 import useSWR from "swr";
-import { toBuildApiError } from "@/features/builds/errors";
+import { toBuildApiError } from "@/features/builds/lib/errors";
 import { useApi } from "@/hooks/use-api";
 import type { MonsterDetail, MonsterListItem } from "../types";
 
@@ -41,9 +41,9 @@ export const useMonster = (id: string | null) => {
     async () => {
       try {
         return (
-          await api("/api/mh-wilds/monsters/{id}")
-            .method("get")
-            .create()({ id: id! })
+          await api("/api/mh-wilds/monsters/{id}").method("get").create()({
+            id: id!,
+          })
         ).data;
       } catch (error) {
         throw toBuildApiError(error);

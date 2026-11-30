@@ -1,5 +1,9 @@
 import { ElementIcon, SpecialEffectIcon } from "@/components/gear/stat-icons";
-import { ELEMENTS, SPECIAL_EFFECTS, type SpecialEffectConfig } from "@/lib/mh-wilds";
+import {
+  ELEMENTS,
+  SPECIAL_EFFECTS,
+  type SpecialEffectConfig,
+} from "@/lib/game/mh-wilds";
 import { Crosshair, Hammer, Sparkles, Swords, Zap } from "lucide-react";
 import type { DamageType, MonsterWeakness } from "../types";
 
@@ -47,5 +51,7 @@ export const WeaknessIcon = ({
     return <SpecialEffectIcon effect={specialEffect} className={className} />;
 
   const Icon = weakness.kind === "status" ? Zap : Sparkles;
-  return <Icon className={className ?? "size-3.5 shrink-0"} aria-hidden="true" />;
+  return (
+    <Icon className={className ?? "size-3.5 shrink-0"} aria-hidden="true" />
+  );
 };

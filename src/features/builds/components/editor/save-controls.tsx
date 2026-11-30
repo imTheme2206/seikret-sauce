@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { Save } from "lucide-react";
-import type { BuildEditorController } from "../../hooks/use-build-editor";
+import type { BuildEditorController } from "../../hooks/editor/use-build-editor";
 import { POSITION_KEYS } from "../../config";
-import { HunterPanel } from "../hunter-panel";
-import { PanelHeading } from "../panel-heading";
+import { HunterPanel } from "@/components/layout/hunter-panel";
+import { PanelHeading } from "@/components/layout/panel-heading";
 import { equippedCount } from "./equipped-count";
 
 type SaveControlsProps = {

@@ -9,7 +9,7 @@
 import {
   ARMOR_POSITIONS as MH_ARMOR_POSITIONS,
   EQUIPMENT_POSITIONS,
-} from "@/lib/mh-wilds";
+} from "@/lib/game/mh-wilds";
 import type {
   ArmorPosition,
   BuildDraft,
@@ -62,17 +62,45 @@ export type WeaponKindConfig = {
 
 /** The 14 weapon types in in-game order. */
 export const WEAPON_KINDS: WeaponKindConfig[] = [
-  { kind: "great-sword", label: "Great Sword", image: "/weapons/Greatsword.webp" },
+  {
+    kind: "great-sword",
+    label: "Great Sword",
+    image: "/weapons/Greatsword.webp",
+  },
   { kind: "long-sword", label: "Long Sword", image: "/weapons/Longsword.webp" },
-  { kind: "sword-shield", label: "Sword & Shield", image: "/weapons/Sword_and_Shield.webp" },
-  { kind: "dual-blades", label: "Dual Blades", image: "/weapons/Dual_Blade.webp" },
+  {
+    kind: "sword-shield",
+    label: "Sword & Shield",
+    image: "/weapons/Sword_and_Shield.webp",
+  },
+  {
+    kind: "dual-blades",
+    label: "Dual Blades",
+    image: "/weapons/Dual_Blade.webp",
+  },
   { kind: "hammer", label: "Hammer", image: "/weapons/Hammer.webp" },
-  { kind: "hunting-horn", label: "Hunting Horn", image: "/weapons/Hunting_Horn.webp" },
+  {
+    kind: "hunting-horn",
+    label: "Hunting Horn",
+    image: "/weapons/Hunting_Horn.webp",
+  },
   { kind: "lance", label: "Lance", image: "/weapons/Lance.webp" },
   { kind: "gunlance", label: "Gunlance", image: "/weapons/Gunlance.webp" },
-  { kind: "switch-axe", label: "Switch Axe", image: "/weapons/Switch_Axe.webp" },
-  { kind: "charge-blade", label: "Charge Blade", image: "/weapons/Charge_Blade.webp" },
-  { kind: "insect-glaive", label: "Insect Glaive", image: "/weapons/Insect_Glaive.webp" },
+  {
+    kind: "switch-axe",
+    label: "Switch Axe",
+    image: "/weapons/Switch_Axe.webp",
+  },
+  {
+    kind: "charge-blade",
+    label: "Charge Blade",
+    image: "/weapons/Charge_Blade.webp",
+  },
+  {
+    kind: "insect-glaive",
+    label: "Insect Glaive",
+    image: "/weapons/Insect_Glaive.webp",
+  },
   { kind: "bow", label: "Bow", image: "/weapons/Bow.webp" },
   { kind: "light-bowgun", label: "Light Bowgun", image: "/weapons/LBG.webp" },
   { kind: "heavy-bowgun", label: "Heavy Bowgun", image: "/weapons/HBG.webp" },

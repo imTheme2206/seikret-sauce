@@ -1,18 +1,18 @@
 import { PageHeader } from "@/components/layout/page-header";
 import { PageContainer } from "@/components/layout/page-layout";
 import { FileQuestion, Hammer } from "lucide-react";
-import { ScreenError, ScreenLoader } from "../components/builds-states";
+import { ScreenError, ScreenLoader } from "@/components/feedback/screen-states";
 import { EditorDialogs } from "../components/editor/editor-dialogs";
 import { EquipmentSection } from "../components/editor/equipment-section";
 import { IdentityPanel } from "../components/editor/identity-panel";
 import { MobileBuildSummary } from "../components/editor/mobile-build-summary";
 import { MobileSaveBar, SavePanel } from "../components/editor/save-controls";
-import { DamageDialog } from "../components/damage-dialog";
-import { LiveEfrLine } from "../components/efr/live-efr-line";
-import { HunterStatusPanel } from "../components/hunter-status-panel";
-import { useBuildEditor } from "../hooks/use-build-editor";
-import { useDamageSettings } from "../hooks/use-damage-settings";
-import { useEditorSave } from "../hooks/use-editor-save";
+import { DamageDialog } from "@/features/damage/components/damage-dialog";
+import { LiveEfrLine } from "@/features/damage/components/live-efr-line";
+import { HunterStatusPanel } from "../components/status/hunter-status-panel";
+import { useBuildEditor } from "../hooks/editor/use-build-editor";
+import { useDamageSettings } from "@/features/damage/hooks/use-damage-settings";
+import { useEditorSave } from "../hooks/editor/use-editor-save";
 
 type BuildEditorPageProps = {
   buildId?: string;
