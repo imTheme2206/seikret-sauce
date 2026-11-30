@@ -1,4 +1,5 @@
 import { AuthControl } from "@/components/layout/auth-control";
+import { BrandMark } from "@/components/layout/brand-mark";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,9 +44,9 @@ export const AppHeader = () => {
       <Link
         to="/"
         aria-label="Seikret Sauce home and Gathering Hub"
-        className="flex shrink-0 items-center gap-2.5 text-foreground hover:text-primary"
+        className="group flex shrink-0 items-center gap-2.5 rounded-sm text-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <img src="/favicon.svg" alt="" className="size-8 rounded-md" />
+        <BrandMark />
         <span className="hidden font-display text-base font-bold tracking-[0.12em] sm:inline">
           SEIKRET SAUCE
         </span>
