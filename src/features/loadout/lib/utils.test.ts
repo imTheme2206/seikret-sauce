@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { groupSkillsByIcon, resultName } from "./utils";
+import { copyName, groupSkillsByIcon, resultName } from "./utils";
 import type { PoolSkill, SelectedSkill } from "../types";
 
 const skill = (name: string): SelectedSkill => {
@@ -57,5 +57,15 @@ describe("groupSkillsByIcon", () => {
     ]);
     expect(groups.map((group) => group.label)).toEqual(["Offense", "Other"]);
     expect(groups[1]?.skills).toHaveLength(2);
+  });
+});
+
+describe("copyName", () => {
+  test("appends the suffix, keeping it within the name limit", () => {
+    expect(copyName("Build")).toBe("Build — Copy");
+
+    const long = copyName("x".repeat(80));
+    expect(long).toHaveLength(80);
+    expect(long.endsWith(" — Copy")).toBe(true);
   });
 });

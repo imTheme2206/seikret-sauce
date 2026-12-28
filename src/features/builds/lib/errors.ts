@@ -5,6 +5,7 @@ export class BuildApiError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    public readonly details?: unknown,
   ) {
     super(message);
   }
@@ -15,7 +16,7 @@ export const toBuildApiError = (error: unknown): BuildApiError => {
   if (error instanceof BuildApiError) return error;
   if (error instanceof ApiError) {
     const body = error.data as {
-      error?: { code?: string; message?: string } | string;
+      error?: { code?: string; message?: string; details?: unknown } | string;
     } | null;
     const nested = typeof body?.error === "object" ? body.error : null;
     return new BuildApiError(
@@ -25,6 +26,7 @@ export const toBuildApiError = (error: unknown): BuildApiError => {
         (typeof body?.error === "string"
           ? body.error
           : `Request failed (${error.status}).`),
+      nested?.details,
     );
   }
   return new BuildApiError(

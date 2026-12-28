@@ -34,6 +34,11 @@ decorations slotted, achieved skills, free/total decoration slots, base defense 
 defenses.
 _Avoid_: set (ambiguous with Set Skill)
 
+**Result identity**:
+What makes two **Build / Loadout Results** the same saved loadout: armor names and rarities by slot, the
+decorations (in any order), the skill levels and the weapon Set/Group Bonus the search used. Its hash is the
+`Idempotency-Key` of the import (`loadout/lib/result-identity.ts`).
+
 **Talisman**:
 The sixth and final armor slot. Always has rarity `0` and is excluded from `defense`/`elementalDefenses`,
 which cover the five body pieces only.
@@ -51,8 +56,12 @@ I/II/III/EX on a Gogma Artian), edited in the panel under the weapon row (`artia
 weapon's effective damage, affinity and element are derived by `artian.ts` from the catalog row, that configuration and
 the rules table served by `/api/mh-wilds/artian-rules` (the numbers are never restated in the frontend), and are what
 the calculator, the snapshot and the saved Build carry. A Gogma Artian's rolled Set and Group Bonus are chosen in
-the same panel and count +1 toward their bonuses; no other weapon carries a bonus, so the standalone bonus row only
-remains for a bonus-only (legacy or optimizer-imported) selection.
+the same panel and count +1 toward their bonuses; no other weapon carries a bonus.
+
+**Bonus requirement**:
+The Set and/or Group Bonus of a **bonus-only weapon** (bonuses saved with no weapon: an optimizer import or an older
+Build), as the Build was opened. Each counts one piece, and only a Gogma Artian can provide them. It is Build Editor
+state kept beside the draft, never part of it or of a request (`builds/lib/weapon/weapon-requirement.ts`).
 
 **Target**:
 The monster (and optionally one of its parts) the hunter is preparing for, chosen on `/monsters` from the catalog served by `/api/mh-wilds/monsters` (backend ADR-0015). It is persisted beside the **Working Build** draft in `working-build.ts` but is never part of a Saved Build; `useSelectedTarget()` resolves it to live catalog data. A hitzone multiplier of 0.45 or more for the selected damage type is a **weak point**.
@@ -75,36 +84,42 @@ from one catalog rather than fetching or reclassifying the same definitions inde
   Set/Group Skill thresholds.
 - A **Set Skill**'s **Activation Level** is reached by combining armor pieces with any
   **Pre-owned Piece Count** the player brings in (e.g. an equipped weapon).
-- **Pre-owned Piece Count** is derived from the optimizer's equipped **Weapon** (the same weapon card and
-  Artian customization panel as the Build Editor; the selection is persisted in localStorage). Only a
-  **Gogma Artian** carries bonuses, so its rolled Set Bonus and Group Bonus each send `{<bonus name>: 1}` in
-  `initialSetCounts`/`initialGroupCounts`; no weapon, or any other weapon, sends neither key. Saving an
-  optimizer result sends the weapon id, the bonuses by name and the Artian configuration to
-  `POST /api/mh-wilds/builds/import`, so the Build holds the weapon.
+- **Pre-owned Piece Count** comes from the weapon Set Skill and Group Skill picked in the optimizer (two
+  selects, persisted in localStorage). Each picked name is sent as `{<name>: 1}` in
+  `initialSetCounts`/`initialGroupCounts`; an empty select sends no key. Saving an optimizer result sends
+  only those two names (`weapon.setBonus`/`weapon.groupBonus`) to `POST /api/mh-wilds/builds/import`, not a
+  weapon or an Artian configuration.
+- Saving a result again creates no second Build while the first one exists: the backend returns it, or
+  rejects the reused key and names it, and the card links to it. Only "Save another copy" (random key)
+  duplicates. Everything sent with a save comes from the inputs of the search that produced the results,
+  not from the current selects.
 - **Limitation (decision, #04):** the weapon's own *skills* (e.g. a weapon granting Attack Boost) do **not**
   count toward the search's `skills` targets. The search request stays `skills`/`setSkills`/`groupSkills`/
   `initialSetCounts`/`initialGroupCounts`/`rank`; the engine only knows armor, talisman and decoration
   skills, so a hunter whose weapon already gives a skill should lower that target by hand. Counting weapon
-  skills needs a backend `set-search` change (a pre-owned skill-level map) and is not done yet. The optimizer
-  does not seat jewels in the weapon either (its slots are shown read-only).
-- Optimizer state saved before #04 stored bare bonus names (`weapon: {set, group}`); those cannot be mapped
-  to a weapon, so on load the weapon resets to "none" while the saved skills and rank are kept
-  (`loadout/lib/persistence.ts`).
-- In the Build Editor the **Weapon** (type, then item) and the weapon Set/Group Bonus pair are separate rows;
-  picking a **Weapon** does not change the bonus pair.
+  skills needs a backend `set-search` change (a pre-owned skill-level map) and is not done yet.
+- Optimizer state saved in the earlier `weapon: {set, group}` shape still loads into the two selects; a saved
+  equipped-weapon object loads as two empty selects, keeping the skills and rank (`loadout/lib/persistence.ts`).
+- The Build Editor has one weapon card (type, then item). While it has a **Bonus requirement** and no
+  **Weapon**, the bonuses stay in the draft and count in totals, and the card lists the saved weapons (of any
+  type) that provide them. Equipping a **Weapon** replaces the bonuses with that weapon's own (none, unless it
+  is a Gogma Artian roll); the card warns when one is missing, and Undo puts back the last selection that
+  provided them. Saving the unsuitable weapon drops the requirement. Unequipping restores the required
+  bonuses. "Remove requirement" clears them, with Undo until the Build is saved. An unsaved new-build draft loses its requirement if the page is reloaded after an
+  unsuitable weapon was equipped. Read-only pages show a bonus-only weapon as "Needs a Gogma Artian weapon".
 
 ## Example dialogue
 
 > **Dev:** "If I want Gore Magala's Tyranny at activation 1 and my weapon already gives one piece,
 > do I send `setSkills` *and* `initialSetCounts`?"
 > **Domain expert:** "Yes — `setSkills` is the activation you want; `initialSetCounts` is the head
-> start your weapon gives. They're different axes. Equip a Gogma Artian with that Set Bonus and the
-> optimizer sends `initialSetCounts` for you; with no weapon it sends only `setSkills` and the engine
-> finds all the pieces in armor."
+> start your weapon gives. They're different axes. Pick that Set Bonus as the weapon Set Skill and
+> the optimizer sends `initialSetCounts` for you; with the select empty it sends only `setSkills` and
+> the engine finds all the pieces in armor."
 
 ## Flagged ambiguities
 
 - `initialSetCounts` was originally populated by copying the desired `setSkills` levels — conflating
   **Activation Level** with **Pre-owned Piece Count**. Resolved: these are distinct; initial counts
-  come from an equipped weapon and are omitted when it has no bonuses.
+  come from the optimizer's two weapon selects and are omitted when those are empty.
 - "set" was used for both **Set Skill** and a search result — prefer **Build** for the result.

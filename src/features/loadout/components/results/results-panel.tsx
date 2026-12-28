@@ -1,6 +1,7 @@
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 import { ResultCard } from "./result-card";
+import type { ResultSaveState } from "../../hooks/use-save-optimizer-result";
 import {
   ResultsEmptyState,
   ResultsErrorState,
@@ -17,8 +18,10 @@ type ResultsPanelProps = {
   requestedNames: Set<string>;
   onToggle: (index: number) => void;
   isSignedIn: boolean;
-  savingIndex: number | null;
+  isSaveBusy: boolean;
+  saveStateFor: (result: LoadoutResult) => ResultSaveState;
   onSave: (result: LoadoutResult, index: number) => Promise<void>;
+  onSaveCopy: (result: LoadoutResult, index: number) => Promise<void>;
   /** Re-runs the last search; offered on recoverable errors. */
   onRetry: () => void;
   /** Opens the skills drawer on small screens. */
@@ -34,8 +37,10 @@ export const ResultsPanel = ({
   requestedNames,
   onToggle,
   isSignedIn,
-  savingIndex,
+  isSaveBusy,
+  saveStateFor,
   onSave,
+  onSaveCopy,
   onRetry,
   onChooseSkills,
 }: ResultsPanelProps) => {
@@ -93,9 +98,10 @@ export const ResultsPanel = ({
               requestedNames={requestedNames}
               onToggle={() => onToggle(index)}
               isSignedIn={isSignedIn}
-              isSaving={savingIndex === index}
-              saveDisabled={savingIndex !== null}
+              {...saveStateFor(result)}
+              isSaveBusy={isSaveBusy}
               onSave={() => onSave(result, index)}
+              onSaveCopy={() => onSaveCopy(result, index)}
             />
           ))}
         </div>

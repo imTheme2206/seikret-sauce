@@ -33,6 +33,8 @@ type SkillBonusSelectProps = {
   onChange: (value: string | null) => void;
   disabled?: boolean;
   className?: string;
+  /** Id of help text describing this picker. */
+  describedBy?: string;
 };
 
 /** Searchable Set/Group skill picker shared by optimizer and build editors. */
@@ -45,6 +47,7 @@ export const SkillBonusSelect = ({
   onChange,
   disabled = false,
   className,
+  describedBy,
 }: SkillBonusSelectProps) => {
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
@@ -63,6 +66,7 @@ export const SkillBonusSelect = ({
           role="combobox"
           aria-expanded={open}
           aria-label={label}
+          aria-describedby={describedBy}
           disabled={disabled}
           className={cn(
             "h-10 w-full min-w-0 justify-start gap-2 rounded-sm bg-background/70 px-3 text-left font-normal hover:border-primary/50",

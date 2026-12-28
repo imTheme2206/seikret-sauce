@@ -68,8 +68,16 @@ export const toRequestBody = (
   };
 };
 
+/** What a search was asked for, kept so its results are never read against newer selects. */
+export type SearchedInputs = {
+  selected: SelectedSkillMap;
+  weapon: WeaponSkills;
+};
+
 export type UseSearchSets = {
   status: SearchStatus;
+  /** Inputs of the search whose results are showing. */
+  searched: SearchedInputs | null;
   results: LoadoutResult[];
   error: SearchError | null;
   search: (
@@ -84,6 +92,7 @@ export const useSearchSets = (): UseSearchSets => {
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [results, setResults] = useState<LoadoutResult[]>([]);
   const [error, setError] = useState<SearchError | null>(null);
+  const [searched, setSearched] = useState<SearchedInputs | null>(null);
 
   // `useApi` returns a fresh fetcher each render; hold the latest in a ref so the
   // memoised `search` can stay stable (`[]` deps) without going stale.
@@ -117,6 +126,7 @@ export const useSearchSets = (): UseSearchSets => {
 
     setStatus("searching");
     setResults([]);
+    setSearched({ selected, weapon });
     setError(null);
 
     try {
@@ -187,9 +197,10 @@ export const useSearchSets = (): UseSearchSets => {
   const reset = useCallback(() => {
     activeController.current?.abort();
     setResults([]);
+    setSearched(null);
     setStatus("idle");
     setError(null);
   }, []);
 
-  return { status, results, error, search, reset };
+  return { status, searched, results, error, search, reset };
 };

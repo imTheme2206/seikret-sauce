@@ -1,4 +1,3 @@
-import { Spinner } from "@/components/ui/spinner";
 import { Card } from "@/components/ui/card";
 import {
   Collapsible,
@@ -7,12 +6,13 @@ import {
 } from "@/components/ui/collapsible";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { ChevronDown, LogIn, Save } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import type { SavedRecord } from "../../lib/save-result";
 import type { LoadoutResult } from "../../types";
 import { ArmorChip } from "./armor-chip";
 import { DecorationList } from "./decoration-list";
 import { DefenseStats } from "./defense-stats";
+import { SaveActions } from "./save-actions";
 import { SkillBreakdown } from "./skill-breakdown";
 
 type ResultCardProps = {
@@ -22,9 +22,11 @@ type ResultCardProps = {
   requestedNames: Set<string>;
   onToggle: () => void;
   isSignedIn: boolean;
+  saved?: SavedRecord;
   isSaving: boolean;
-  saveDisabled: boolean;
+  isSaveBusy: boolean;
   onSave: () => Promise<void>;
+  onSaveCopy: () => Promise<void>;
 };
 
 /** A single optimised loadout, expandable to reveal decorations + skills. */
@@ -35,9 +37,11 @@ export const ResultCard = ({
   requestedNames,
   onToggle,
   isSignedIn,
+  saved,
   isSaving,
-  saveDisabled,
+  isSaveBusy,
   onSave,
+  onSaveCopy,
 }: ResultCardProps) => {
   const skillCount = Object.keys(result.skills).length;
   const setGroupSkills = { ...result.setSkills, ...result.groupSkills };
@@ -117,28 +121,14 @@ export const ResultCard = ({
               elementalDefenses={result.elementalDefenses}
               freeSlots={result.freeSlots}
             />
-            <div className="flex justify-end border-t border-border/70 pt-4">
-              <Button
-                type="button"
-                size="sm"
-                disabled={saveDisabled}
-                onClick={() => void onSave()}
-                className="shadow-none max-sm:h-10 max-sm:w-full"
-              >
-                {isSaving ? (
-                  <Spinner aria-hidden="true" />
-                ) : isSignedIn ? (
-                  <Save className="size-4" />
-                ) : (
-                  <LogIn className="size-4" />
-                )}
-                {isSaving
-                  ? "Saving…"
-                  : isSignedIn
-                    ? "Add to My Loadouts"
-                    : "Sign in to save"}
-              </Button>
-            </div>
+            <SaveActions
+              isSignedIn={isSignedIn}
+              saved={saved}
+              isSaving={isSaving}
+              isBusy={isSaveBusy}
+              onSave={onSave}
+              onSaveCopy={onSaveCopy}
+            />
           </div>
         </CollapsibleContent>
       </Card>

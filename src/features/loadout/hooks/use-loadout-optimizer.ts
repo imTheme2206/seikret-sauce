@@ -73,7 +73,7 @@ export const useLoadoutOptimizer = ({
     saveOptimizerParams({ selected, rank, weaponSkills });
   }, [selected, rank, weaponSkills]);
 
-  const { results, status, error, search } = useSearchSets();
+  const { results, status, error, search, searched } = useSearchSets();
   const isSearching = status === "searching";
 
   // ── Skill selection ──────────────────────────────────────────────────────
@@ -151,9 +151,10 @@ export const useLoadoutOptimizer = ({
     [skills.setSkills, skills.groupSkills],
   );
 
+  // Highlights follow the search behind the results, not the current selection.
   const requestedNames = useMemo(
-    () => new Set(Object.keys(selected)),
-    [selected],
+    () => new Set(Object.keys(searched?.selected ?? {})),
+    [searched],
   );
 
   const selectedCount = selectedList.length;
@@ -173,6 +174,7 @@ export const useLoadoutOptimizer = ({
     isLoadingSkills,
     expanded,
     results,
+    searched,
     status,
     error,
     isSearching,

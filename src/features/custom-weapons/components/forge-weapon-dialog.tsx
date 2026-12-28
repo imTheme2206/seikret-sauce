@@ -12,7 +12,7 @@ import { Typography } from "@/components/ui/typography";
 import { EditorWeaponCard } from "@/features/builds/components/equipment/editor-weapon-card";
 import { HunterPanel } from "@/components/layout/hunter-panel";
 import { WeaponStatusDetail } from "@/features/builds/components/status/weapon-status-detail";
-import type { BonusOption } from "@/features/builds/components/equipment/weapon-bonus-row";
+import type { BonusOption } from "@/features/builds/components/equipment/bonus-pair";
 import type { ForgeWeaponController } from "../hooks/use-forge-weapon";
 import { FORGE_NAME_LIMIT } from "../lib/forge-issue";
 

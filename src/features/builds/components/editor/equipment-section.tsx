@@ -5,7 +5,7 @@ import type { BuildEditorController } from "../../hooks/editor/use-build-editor"
 import { useWeaponPickerRow } from "../../hooks/editor/use-weapon-picker-row";
 import { EditorGearRowCard } from "../equipment/editor-gear-row";
 import { EditorWeaponCard } from "../equipment/editor-weapon-card";
-import { WeaponBonusRow } from "../equipment/weapon-bonus-row";
+import { WeaponRequirement } from "../equipment/weapon-requirement";
 import { EquipmentHeading } from "./equipment-heading";
 
 type EquipmentSectionProps = {
@@ -20,8 +20,7 @@ export const EquipmentSection = ({
 }: EquipmentSectionProps) => {
   const weaponPicker = useWeaponPickerRow(controller);
   const weapon = controller.draft.composition.weapon;
-  const isBonusOnly =
-    !weapon.weaponId && Boolean(weapon.setBonusId || weapon.groupBonusId);
+  const { required, removed } = controller.requirement;
 
   return (
     <section aria-labelledby="equipment-heading">
@@ -33,6 +32,17 @@ export const EquipmentSection = ({
           customizationEditable={false}
           excludedWeaponIds={controller.excludedWeaponIds}
           selectedName={weaponPicker.selectedSavedWeapon?.name}
+          banner={
+            (required || removed) && (
+              <WeaponRequirement
+                controller={controller}
+                weaponName={
+                  weaponPicker.selectedSavedWeapon?.name ??
+                  controller.weaponRow.weapon?.name
+                }
+              />
+            )
+          }
           setBonusOptions={controller.bonusOptions.set}
           groupBonusOptions={controller.bonusOptions.group}
           onKindChange={controller.setWeaponKind}
@@ -57,15 +67,6 @@ export const EquipmentSection = ({
             </Link>
             .
           </Typography>
-        )}
-        {/* Bonuses now belong to a Gogma Artian's panel; the row only serves a bonus-only selection. */}
-        {isBonusOnly && (
-          <WeaponBonusRow
-            value={weapon}
-            setBonusOptions={controller.bonusOptions.set}
-            groupBonusOptions={controller.bonusOptions.group}
-            onChange={controller.setWeaponBonus}
-          />
         )}
         {controller.rows.map((row) => (
           <EditorGearRowCard

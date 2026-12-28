@@ -12,7 +12,7 @@ import { ElementField } from "./artian/element-field";
 import { InfusionToggle } from "./artian/infusion-toggle";
 import { PartSplitSlider } from "./artian/part-split-slider";
 import { ReinforcementRow } from "./artian/reinforcement-row";
-import { BonusPair, type BonusOption } from "./weapon-bonus-row";
+import { BonusPair, type BonusOption } from "./bonus-pair";
 
 type ArtianCustomizationPanelProps = {
   panel: EditorArtianPanel;
@@ -127,7 +127,6 @@ export const ArtianCustomizationPanel = ({
           setBonusOptions={setBonusOptions}
           groupBonusOptions={groupBonusOptions}
           onChange={onBonus}
-          placeholderPrefix="Choose a"
         />
       )}
 

@@ -52,6 +52,13 @@ export const resultName = (
   return name.slice(0, DRAFT_LIMITS.name);
 };
 
+const COPY_SUFFIX = " — Copy";
+
+/** Name for an extra copy of a saved result; the suffix survives the length limit. */
+export const copyName = (name: string): string => {
+  return `${name.slice(0, DRAFT_LIMITS.name - COPY_SUFFIX.length)}${COPY_SUFFIX}`;
+};
+
 export type SkillIconGroup = {
   /** The icon type shared by every skill in the group; null for "Other". */
   icon: string | null;

@@ -24,7 +24,7 @@ import { EditorRowSection } from "./editor-row-section";
 import { GearPicker } from "./gear-picker";
 import { GearPickerTrigger } from "./gear-picker-trigger";
 import { HunterPanel } from "@/components/layout/hunter-panel";
-import type { BonusOption } from "./weapon-bonus-row";
+import type { BonusOption } from "./bonus-pair";
 import { WeaponKindImage } from "../gear/weapon-kind-image";
 
 type EditorWeaponCardProps = {
@@ -45,6 +45,8 @@ type EditorWeaponCardProps = {
   excludedWeaponIds?: string[];
   /** Saved preset name when the equipped build snapshot matches a preset. */
   selectedName?: string;
+  /** Full-width block above the picker, for the editor's bonus requirement. */
+  banner?: React.ReactNode;
   onCustomize: (config: ArtianCustomization) => void;
   onBonus: (
     kind: "setBonusId" | "groupBonusId",
@@ -115,6 +117,7 @@ export const EditorWeaponCard = ({
   customizationEditable = true,
   excludedWeaponIds = [],
   selectedName,
+  banner,
   onCustomize,
   onBonus,
 }: EditorWeaponCardProps) => {
@@ -128,6 +131,14 @@ export const EditorWeaponCard = ({
         !compact && "md:grid-cols-[minmax(150px,.5fr)_minmax(300px,1.2fr)]",
       )}
     >
+      {banner && (
+        <div
+          data-slot="weapon-banner"
+          className={cn("min-w-0", !compact && "md:col-span-2")}
+        >
+          {banner}
+        </div>
+      )}
       <div
         className={cn(
           "min-w-0 space-y-3 border-b border-border p-4",
