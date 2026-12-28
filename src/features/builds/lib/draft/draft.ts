@@ -6,7 +6,11 @@
  */
 
 import type { CustomTalisman } from "@/features/talismans/types";
-import { deriveArtianStats, EMPTY_CUSTOMIZATION } from "../artian/artian";
+import {
+  deriveArtianStats,
+  EMPTY_CUSTOMIZATION,
+  withInfusion,
+} from "../artian/artian";
 import { ARMOR_POSITIONS, EMPTY_DRAFT } from "../../config";
 import { toGearSlots } from "../utils";
 import type {
@@ -111,6 +115,7 @@ export const draftFromBuild = (
     )?.id ??
     bonus?.bonusId ??
     null;
+  const config = savedWeapon?.customization?.config;
   composition.weapon = {
     weaponId: weapon?.id ?? savedWeapon?.weaponId ?? null,
     decorations: savedWeapon
@@ -119,7 +124,7 @@ export const draftFromBuild = (
     setBonusId: resolveBonus(savedWeapon?.setBonus, "set"),
     groupBonusId: resolveBonus(savedWeapon?.groupBonus, "group"),
     // Snapshots saved before ADR-0014 (or for plain weapons) carry no configuration.
-    customization: savedWeapon?.customization?.config ?? null,
+    customization: config ? withInfusion(config) : null,
   };
 
   return {

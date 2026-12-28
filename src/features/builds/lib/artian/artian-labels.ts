@@ -39,11 +39,7 @@ export const artianConfigLabels = ({
   sharpnessBonus = 0,
   ammoBonus = 0,
 }: ArtianConfigLabelInput): string[] => [
-  ...(config.element
-    ? [
-        `${titleCase(config.element)}${config.elementInfusion ? " (infused)" : ""}`,
-      ]
-    : []),
+  ...(config.element ? [titleCase(config.element)] : []),
   ...(config.attackParts > 0 ? [`Attack parts ${config.attackParts}`] : []),
   ...(config.affinityParts > 0
     ? [`Affinity parts ${config.affinityParts}`]

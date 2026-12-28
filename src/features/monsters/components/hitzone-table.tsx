@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Table,
@@ -11,198 +10,218 @@ import {
 import { Typography } from "@/components/ui/typography";
 import { ELEMENTS } from "@/lib/game/mh-wilds";
 import { cn } from "@/lib/utils";
-import { Crosshair, Heart } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   DAMAGE_TYPES,
-  formatMultiplier,
+  formatHitzone,
   isWeakPoint,
   partLabels,
   sortPartsBy,
   WEAK_POINT_THRESHOLD,
+  type DamageTypeConfig,
+  type PartSortKey,
+  type SortDirection,
 } from "../lib/hitzone";
-import type { DamageType, MonsterPart } from "../types";
+import type { MonsterPart } from "../types";
 import { DamageTypeIcon } from "./monster-type-icon";
 
-/**
- * Pins the part name while the value columns scroll sideways on narrow screens.
- * The opaque fill tracks the row's hover/selected tint so scrolled cells never show through.
- */
-const STICKY_PART =
-  "sticky left-0 z-10 bg-card group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] group-data-[state=selected]/row:bg-muted";
+/** Phones can't fit nine values, so they show one group of columns at a time. */
+type PhoneView = "physical" | "element";
+
+const inView = (group: DamageTypeConfig["group"], view: PhoneView): boolean =>
+  (group === "element") === (view === "element");
+
+type Sort = { key: PartSortKey; direction: SortDirection };
+
+/** Names read A to Z first; numbers highest first. */
+const firstDirection = (key: PartSortKey): SortDirection =>
+  key === "part" ? "ascending" : "descending";
+
+const sortedBy = (key: PartSortKey): Sort => ({
+  key,
+  direction: firstDirection(key),
+});
+
+type SortHeaderProps = {
+  column: PartSortKey;
+  sort: Sort;
+  onSort: (column: PartSortKey) => void;
+  className?: string;
+  title?: string;
+  children: React.ReactNode;
+};
+
+const SortHeader = ({
+  column,
+  sort,
+  onSort,
+  className,
+  title,
+  children,
+}: SortHeaderProps) => {
+  const active = sort.key === column;
+  const Arrow = sort.direction === "ascending" ? ArrowUp : ArrowDown;
+
+  return (
+    <TableHead
+      aria-sort={active ? sort.direction : undefined}
+      className={cn("px-0.5 lg:px-1", className)}
+    >
+      <button
+        type="button"
+        title={title}
+        onClick={() => onSort(column)}
+        className={cn(
+          "inline-flex min-h-9 cursor-pointer items-center gap-0.5 rounded-sm px-0.5 align-middle focus-visible:outline-2 focus-visible:outline-ring",
+          active && "text-primary underline underline-offset-4",
+        )}
+      >
+        {children}
+        {active && <Arrow className="size-3 shrink-0" aria-hidden="true" />}
+      </button>
+    </TableHead>
+  );
+};
 
 type HitzoneTableProps = {
   parts: MonsterPart[];
-  /** Id of the part currently targeted, if any. */
-  selectedPartId: string | null;
-  onSelectPart: (partId: string | null) => void;
 };
 
-/**
- * Per-part hitzones. The chosen damage type orders the rows (highest first)
- * and highlights weak points (>= 0.45) in its column.
- */
-export const HitzoneTable = ({
-  parts,
-  selectedPartId,
-  onSelectPart,
-}: HitzoneTableProps) => {
-  const [damageType, setDamageType] = useState<DamageType>("slash");
+/** Reference table of every part's hitzones; physical weak points are highlighted. */
+export const HitzoneTable = ({ parts }: HitzoneTableProps) => {
+  const [sort, setSort] = useState<Sort>(sortedBy("slash"));
+  const [view, setView] = useState<PhoneView>("physical");
   const labels = useMemo(() => partLabels(parts), [parts]);
   const rows = useMemo(
-    () => sortPartsBy(parts, damageType),
-    [parts, damageType],
+    () => sortPartsBy(parts, sort.key, sort.direction),
+    [parts, sort],
   );
 
+  const toggleSort = (key: PartSortKey) =>
+    setSort((current) =>
+      current.key === key
+        ? {
+            key,
+            direction:
+              current.direction === "ascending" ? "descending" : "ascending",
+          }
+        : sortedBy(key),
+    );
+
+  const changeView = (next: PhoneView) => {
+    setView(next);
+    // Don't stay sorted by a column the switch just hid.
+    const sorted = DAMAGE_TYPES.find(({ type }) => type === sort.key);
+    if (sorted && !inView(sorted.group, next)) {
+      setSort(sortedBy(next === "element" ? "fire" : "slash"));
+    }
+  };
+
+  const phoneColumn = (group: DamageTypeConfig["group"]) =>
+    inView(group, view) ? undefined : "hidden md:table-cell";
+
+  if (parts.length === 0) {
+    return (
+      <Typography className="px-1.5 text-sm text-muted-foreground">
+        No hitzone data for this monster yet.
+      </Typography>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Typography
-          as="div"
-          className="text-xs font-medium text-muted-foreground"
-        >
-          Sort and highlight by damage type
-        </Typography>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          value={damageType}
-          // Radix reports "" when the active item is clicked again; keep the current type.
-          onValueChange={(next) => next && setDamageType(next as DamageType)}
-          aria-label="Damage type"
-          // Separate pills instead of one segmented bar: nine labels can't share a
-          // phone-width row, so they sit 3×3 on phones and wrap at their own width above.
-          className="grid w-full grid-cols-3 gap-1 data-[variant=outline]:shadow-none sm:flex sm:w-fit sm:flex-wrap"
-        >
-          {DAMAGE_TYPES.map(({ type, label }) => {
-            const element = ELEMENTS.find((entry) => entry.key === type);
-            return (
-              <ToggleGroupItem
-                key={type}
-                value={type}
-                aria-label={label}
-                className="h-10 rounded-md data-[variant=outline]:border-l sm:h-8 sm:flex-none sm:px-3"
-              >
-                <DamageTypeIcon type={type} className="size-4 shrink-0" />
-                <span style={element ? { color: element.color } : undefined}>
-                  {label}
-                </span>
-              </ToggleGroupItem>
-            );
-          })}
-        </ToggleGroup>
-      </div>
+    <div className="flex min-w-0 flex-col gap-3">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        size="sm"
+        value={view}
+        // Radix reports "" when the active item is clicked again; keep the current view.
+        onValueChange={(next) => next && changeView(next as PhoneView)}
+        aria-label="Columns shown"
+        className="w-full md:hidden"
+      >
+        <ToggleGroupItem value="physical">Physical</ToggleGroupItem>
+        <ToggleGroupItem value="element">Element</ToggleGroupItem>
+      </ToggleGroup>
 
       <Table>
         <TableHeader>
-          <TableRow className="group/row">
-            <TableHead className={STICKY_PART}>Part</TableHead>
-            <TableHead className="text-right">
-              <span className="inline-flex items-center justify-end gap-1.5">
-                <Heart className="size-3.5 shrink-0" aria-hidden="true" />
-                HP
-              </span>
-            </TableHead>
-            {DAMAGE_TYPES.map(({ type, label }) => {
+          <TableRow>
+            <SortHeader column="part" sort={sort} onSort={toggleSort}>
+              Part
+            </SortHeader>
+            <SortHeader
+              column="health"
+              sort={sort}
+              onSort={toggleSort}
+              className="hidden text-right whitespace-normal md:table-cell"
+            >
+              Base part HP
+            </SortHeader>
+            {DAMAGE_TYPES.map(({ type, label, group }) => {
               const element = ELEMENTS.find((entry) => entry.key === type);
               return (
-                <TableHead
+                <SortHeader
                   key={type}
-                  className={cn(
-                    "text-right",
-                    type === damageType && "text-primary",
-                  )}
-                  aria-sort={type === damageType ? "descending" : undefined}
+                  column={type}
+                  sort={sort}
+                  onSort={toggleSort}
                   title={label}
+                  className={cn("text-right", phoneColumn(group))}
                 >
-                  {/* Icon-only below lg so the nine value columns stay narrow. */}
-                  <span className="inline-flex items-center justify-end gap-1.5">
-                    <DamageTypeIcon
-                      type={type}
-                      className="size-4 shrink-0 lg:size-3.5"
-                    />
-                    <span
-                      className="sr-only lg:not-sr-only"
-                      style={element ? { color: element.color } : undefined}
-                    >
-                      {label}
-                    </span>
+                  {/* Icons below lg so the value columns stay narrow. */}
+                  <DamageTypeIcon type={type} className="size-4 lg:hidden" />
+                  <span
+                    className="sr-only lg:not-sr-only"
+                    style={element ? { color: element.color } : undefined}
+                  >
+                    {label}
                   </span>
-                </TableHead>
+                </SortHeader>
               );
             })}
-            <TableHead className="text-right">Target</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map((part) => {
-            const isSelected = part.id === selectedPartId;
-            return (
-              <TableRow
-                key={part.id}
-                className="group/row"
-                data-state={isSelected ? "selected" : undefined}
-              >
-                <TableCell
-                  className={cn(
-                    STICKY_PART,
-                    "min-w-24 max-w-36 whitespace-normal font-medium leading-snug sm:max-w-none sm:whitespace-nowrap",
-                  )}
-                >
-                  {labels.get(part.id)}
-                </TableCell>
-                <TableCell className="text-right tabular-nums text-muted-foreground">
-                  {part.health ?? "-"}
-                </TableCell>
-                {DAMAGE_TYPES.map(({ type }) => {
-                  const weak = type === damageType && isWeakPoint(part, type);
-                  return (
-                    <TableCell
-                      key={type}
-                      data-weak-point={weak ? "true" : undefined}
-                      className={cn(
-                        "text-right tabular-nums",
-                        type === damageType && "bg-primary/5",
-                        weak && "bg-primary/20 font-semibold text-primary",
-                        !weak &&
-                          part.multipliers[type] === 0 &&
-                          "text-muted-foreground",
-                      )}
-                    >
-                      {formatMultiplier(part.multipliers[type])}
-                    </TableCell>
-                  );
-                })}
-                <TableCell className="text-right">
-                  <Button
-                    size="sm"
-                    variant={isSelected ? "default" : "outline"}
-                    aria-pressed={isSelected}
-                    aria-label={`Target ${labels.get(part.id)}`}
-                    onClick={() => onSelectPart(isSelected ? null : part.id)}
-                    className="max-sm:size-9 max-sm:px-0"
+          {rows.map((part) => (
+            <TableRow key={part.id}>
+              <TableCell className="px-1.5 font-medium leading-snug whitespace-normal">
+                {labels.get(part.id)}
+                <span className="block text-[11px] font-normal text-muted-foreground md:hidden">
+                  Base part HP {part.health ?? "-"}
+                </span>
+              </TableCell>
+              <TableCell className="hidden text-right text-muted-foreground tabular-nums md:table-cell">
+                {part.health ?? "-"}
+              </TableCell>
+              {DAMAGE_TYPES.map(({ type, group }) => {
+                // Only the physical types have weak points, not element or stun.
+                const weak = group === "physical" && isWeakPoint(part, type);
+                return (
+                  <TableCell
+                    key={type}
+                    className={cn(
+                      "px-1 text-right tabular-nums lg:px-2",
+                      sort.key === type && "bg-primary/5",
+                      weak && "bg-primary/20 font-semibold text-primary",
+                      part.multipliers[type] === 0 && "text-muted-foreground",
+                      phoneColumn(group),
+                    )}
                   >
-                    <Crosshair className="size-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">
-                      {isSelected ? "Targeted" : "Target"}
-                    </span>
-                  </Button>
-                </TableCell>
-              </TableRow>
-            );
-          })}
+                    {formatHitzone(part.multipliers[type])}
+                    {weak && <span className="sr-only"> (weak point)</span>}
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
 
-      <Typography className="text-xs text-muted-foreground">
-        <Crosshair
-          className="mr-1 inline size-3.5 align-[-2px]"
-          aria-hidden="true"
-        />
-        Highlighted cells are weak points: a multiplier of{" "}
-        {formatMultiplier(WEAK_POINT_THRESHOLD)} or more for the selected damage
-        type.
+      <Typography className="px-1.5 text-xs text-muted-foreground">
+        Highlighted cells are weak points: slash, blunt or pierce of{" "}
+        {formatHitzone(WEAK_POINT_THRESHOLD)} or more.
       </Typography>
     </div>
   );

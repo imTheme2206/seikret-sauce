@@ -21,7 +21,7 @@ export const SkillUptimeCell = ({
   uptimes,
   onUptime,
 }: SkillUptimeCellProps) => (
-  <div className="flex min-w-48 flex-col gap-2">
+  <div className="flex min-w-48 flex-col items-start gap-2 *:w-full *:data-[slot=badge]:w-fit">
     {row.parts.map((part) => {
       if (part.condition === null) {
         return (
@@ -46,7 +46,8 @@ export const SkillUptimeCell = ({
                 onUptime(part.key, (value ?? 0) / 100)
               }
               disabled={!part.applies}
-              aria-label={sliderLabel(row.skill, part.key)}
+              // The thumb is the element with the slider role.
+              thumbProps={{ "aria-label": sliderLabel(row.skill, part.key) }}
             />
             <Typography
               as="span"

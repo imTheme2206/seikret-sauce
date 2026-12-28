@@ -9,12 +9,15 @@ import {
   EMPTY_CUSTOMIZATION,
   normalizeCustomization,
   reinforcementLevels,
+  withInfusedSnapshot,
+  withInfusion,
   withReinforcement,
 } from "./artian";
 import rulesJson from "../../__fixtures__/artian-rules.json";
 import type {
   ArtianCustomization,
   ArtianRules,
+  SavedBuild,
   Weapon,
   WeaponArtian,
 } from "../../types";
@@ -381,9 +384,90 @@ describe("editing helpers", () => {
       family: "gogma",
       focus: "element",
       sharpnessBonus: 50,
-      canInfuse: false,
       issue: null,
     });
     expect(buildArtianPanel(weapon({ artian: null }), null, rules)).toBeNull();
+  });
+});
+
+describe("automatic element infusion", () => {
+  const infused = (
+    target: Weapon,
+    overrides: Partial<ArtianCustomization>,
+  ): boolean =>
+    normalizeCustomization(target, ARTIAN_8, config(overrides), rules)
+      .elementInfusion;
+
+  test("a chosen element is infused", () => {
+    expect(infused(weapon(), { element: "fire" })).toBe(true);
+  });
+
+  test("nothing to infuse without an element, or once it is cleared", () => {
+    expect(infused(weapon(), { element: null })).toBe(false);
+    expect(infused(weapon(), { element: null, elementInfusion: true })).toBe(
+      false,
+    );
+  });
+
+  test("a bowgun is never infused", () => {
+    const bowgun = weapon({ kind: "light-bowgun", sharpness: null });
+    expect(infused(bowgun, { element: "fire", elementInfusion: true })).toBe(
+      false,
+    );
+    expect(
+      withInfusion(
+        config({ element: "fire", elementInfusion: true }),
+        rules.kinds["light-bowgun"],
+      ).elementInfusion,
+    ).toBe(false);
+  });
+
+  test("follows a change of weapon kind in both directions", () => {
+    const onBowgun = normalizeCustomization(
+      weapon({ kind: "heavy-bowgun", sharpness: null }),
+      ARTIAN_8,
+      config({ element: "fire", elementInfusion: true }),
+      rules,
+    );
+    expect(onBowgun.elementInfusion).toBe(false);
+    expect(infused(weapon(), { ...onBowgun, element: "fire" })).toBe(true);
+  });
+
+  test("an agreeing configuration is returned as it is", () => {
+    const current = config({ element: "fire", elementInfusion: true });
+    expect(withInfusion(current)).toBe(current);
+  });
+
+  const storedBuild = (elementInfusion: boolean) =>
+    ({
+      composition: {
+        positions: {
+          weapon: {
+            kind: "great-sword",
+            specials: [
+              {
+                kind: "element",
+                name: "fire",
+                damage: { raw: 45, display: 450 },
+                hidden: false,
+              },
+            ],
+            customization: {
+              config: config({ element: "fire", elementInfusion }),
+            },
+          },
+        },
+      },
+    }) as unknown as SavedBuild;
+
+  test("an old snapshot gains the infusion on its element, once", () => {
+    const build = withInfusedSnapshot(storedBuild(false), rules);
+    const saved = build.composition.positions.weapon!;
+    expect(saved.specials![0]!.damage).toEqual({ raw: 48, display: 480 });
+    expect(saved.customization!.config.elementInfusion).toBe(true);
+    expect(withInfusedSnapshot(build, rules)).toBe(build);
+
+    const current = storedBuild(true);
+    expect(withInfusedSnapshot(current, rules)).toBe(current);
   });
 });

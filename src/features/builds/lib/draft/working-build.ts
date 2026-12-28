@@ -10,7 +10,11 @@
  */
 
 import { ARMOR_POSITIONS, EMPTY_DRAFT } from "../../config";
-import { ARTIAN_ELEMENTS, ARTIAN_REINFORCEMENT_TYPES } from "../artian/artian";
+import {
+  ARTIAN_ELEMENTS,
+  ARTIAN_REINFORCEMENT_TYPES,
+  withInfusion,
+} from "../artian/artian";
 import type {
   ArtianCustomization,
   ArtianElement,
@@ -78,15 +82,15 @@ const parseReinforcements = (raw: unknown): ArtianReinforcement[] =>
 /** Stored customization is untrusted; anything unrecognisable collapses to "no configuration". */
 const parseCustomization = (raw: unknown): ArtianCustomization | null => {
   if (!isRecord(raw)) return null;
-  return {
+  return withInfusion({
     element: ARTIAN_ELEMENTS.includes(raw.element as ArtianElement)
       ? (raw.element as ArtianElement)
       : null,
     attackParts: parseCount(raw.attackParts),
     affinityParts: parseCount(raw.affinityParts),
-    elementInfusion: raw.elementInfusion === true,
+    elementInfusion: false,
     reinforcements: parseReinforcements(raw.reinforcements),
-  };
+  });
 };
 
 const parseArmor = (raw: unknown): EditorArmorSelection | null => {
@@ -115,17 +119,26 @@ const parseTalisman = (raw: unknown): EditorTalismanSelection | null => {
  * next to the draft under the same key but outside `BuildDraft`: the target is
  * a calculation choice, never part of the saved build (backend ADR-0015). Ids
  * are catalog ids; ones the catalog no longer holds are resolved away on read.
+ * A `null` part means "whichever part this build hits hardest". `questId` is the
+ * quest the monster's HP is read from; without one the default quest is used.
  */
 export type HuntTarget = {
   monsterId: string;
   partId: string | null;
+  questId?: string;
 };
 
 /** Read the target out of an arbitrary stored entry; anything malformed means "no target". */
 export const parseWorkingTarget = (raw: unknown): HuntTarget | null => {
   if (!isRecord(raw) || !isRecord(raw.target)) return null;
   const monsterId = parseId(raw.target.monsterId);
-  return monsterId ? { monsterId, partId: parseId(raw.target.partId) } : null;
+  if (!monsterId) return null;
+  const questId = parseId(raw.target.questId);
+  return {
+    monsterId,
+    partId: parseId(raw.target.partId),
+    ...(questId && { questId }),
+  };
 };
 
 /** Coerce an arbitrary stored weapon entry into a selection; anything unrecognisable is "no weapon". */

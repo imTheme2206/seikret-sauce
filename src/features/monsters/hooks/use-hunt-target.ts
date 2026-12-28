@@ -8,8 +8,8 @@ import {
 /**
  * The hunter's chosen target, persisted with the Working Build
  * (`working-build.ts`). A tiny module-level store so every reader (the hitzone
- * page today, the EFR panel in #07) sees the same selection and updates
- * together; localStorage stays the source of truth across reloads.
+ * page, the damage simulation) sees the same selection and updates together;
+ * localStorage stays the source of truth across reloads.
  */
 
 type Listener = () => void;
@@ -33,22 +33,39 @@ const subscribe = (listener: Listener): (() => void) => {
   return () => listeners.delete(listener);
 };
 
+/**
+ * The target after choosing a monster. A different monster drops the part and
+ * the quest: both belong to one monster.
+ */
+export const withMonster = (
+  target: HuntTarget | null,
+  monsterId: string | null,
+): HuntTarget | null => {
+  if (!monsterId) return null;
+  return target?.monsterId === monsterId ? target : { monsterId, partId: null };
+};
+
+/** The target after pinning a part, or going back to the best one with `null`. */
+export const withPart = (
+  target: HuntTarget | null,
+  partId: string | null,
+): HuntTarget | null => target && { ...target, partId };
+
+/** The target after choosing which quest the monster's HP comes from. */
+export const withQuest = (
+  target: HuntTarget | null,
+  questId: string,
+): HuntTarget | null => target && { ...target, questId };
+
 /** Raw stored selection; ids may refer to catalog entries that no longer exist. */
 export const useHuntTarget = () => {
   const target = useSyncExternalStore(subscribe, read, () => null);
 
   return {
     target,
-    /** Picking a different monster drops the part: parts belong to one monster. */
-    selectMonster: (monsterId: string | null) => {
-      if (!monsterId) return write(null);
-      if (read()?.monsterId === monsterId) return;
-      write({ monsterId, partId: null });
-    },
-    /** Pick (or clear, with `null`) the part of the current monster being targeted. */
-    selectPart: (partId: string | null) => {
-      const existing = read();
-      if (existing) write({ ...existing, partId });
-    },
+    selectMonster: (monsterId: string | null) =>
+      write(withMonster(read(), monsterId)),
+    selectPart: (partId: string | null) => write(withPart(read(), partId)),
+    selectQuest: (questId: string) => write(withQuest(read(), questId)),
   };
 };

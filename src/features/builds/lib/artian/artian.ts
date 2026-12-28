@@ -15,6 +15,7 @@ import type {
   ArtianReinforcementType,
   ArtianRules,
   EditorArtianPanel,
+  SavedBuild,
   Weapon,
   WeaponArtian,
   WeaponKind,
@@ -53,6 +54,61 @@ export const EMPTY_CUSTOMIZATION: ArtianCustomization = {
   affinityParts: 0,
   elementInfusion: false,
   reinforcements: [],
+};
+
+/**
+ * Artian weapons are always infused, so infusion is derived, never picked: a
+ * chosen element has it unless the weapon kind has no infusion (bowguns). Pass
+ * the kind's rules when at hand; without them the element decides, as only an
+ * infusable kind takes one. Returns `config` itself when it already agrees.
+ */
+export const withInfusion = (
+  config: ArtianCustomization,
+  kind?: Pick<ArtianRules["kinds"][string], "elementInfusion">,
+): ArtianCustomization => {
+  const elementInfusion =
+    config.element !== null && kind?.elementInfusion !== null;
+  return config.elementInfusion === elementInfusion
+    ? config
+    : { ...config, elementInfusion };
+};
+
+/**
+ * A Saved Build stored before infusion was automatic snapshotted its element
+ * without it; this adds it for display. Every element modifier is additive, so
+ * the other snapshotted numbers stand. Returns `build` itself when there is
+ * nothing to add.
+ */
+export const withInfusedSnapshot = (
+  build: SavedBuild,
+  rules: ArtianRules,
+): SavedBuild => {
+  const { weapon } = build.composition.positions;
+  const config = weapon?.customization?.config;
+  if (!weapon?.kind || !weapon.customization || !config) return build;
+  const bonus = rules.kinds[weapon.kind]?.elementInfusion;
+  if (!config.element || config.elementInfusion || bonus == null) return build;
+  return {
+    ...build,
+    composition: {
+      ...build.composition,
+      positions: {
+        ...build.composition.positions,
+        weapon: {
+          ...weapon,
+          specials: weapon.specials?.map((special) => {
+            if (special.name !== config.element) return special;
+            const display = special.damage.display + bonus;
+            return { ...special, damage: { raw: display / 10, display } };
+          }),
+          customization: {
+            ...weapon.customization,
+            config: withInfusion(config, rules.kinds[weapon.kind]),
+          },
+        },
+      },
+    },
+  };
 };
 
 /** Fresh forge roll: every newly forged weapon starts with all three parts assigned. */
@@ -297,14 +353,7 @@ export const normalizeCustomization = (
         ).includes(item.level),
     )
     .slice(0, rules.reinforcement.maxCount);
-  return {
-    ...next,
-    elementInfusion:
-      config.elementInfusion &&
-      element !== null &&
-      kind?.elementInfusion != null,
-    reinforcements,
-  };
+  return withInfusion({ ...next, reinforcements }, kind);
 };
 
 /** Replace the `index`-th reinforcement, append one when `index` is past the end, or remove it with `null`. */
@@ -366,9 +415,6 @@ export const buildArtianPanel = (
     reinforcementTypes: availableReinforcementTypes(weapon, current, rules),
     levels,
     maxReinforcements: rules.reinforcement.maxCount,
-    canInfuse:
-      current.element !== null &&
-      rules.kinds[weapon.kind]?.elementInfusion != null,
     sharpnessBonus: derived.sharpnessBonus,
     ammoBonus: derived.ammoBonus,
     issue: customizationIssue(weapon, weapon.artian, current, rules),

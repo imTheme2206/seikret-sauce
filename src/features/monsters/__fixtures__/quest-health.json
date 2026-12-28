@@ -1,0 +1,136 @@
+{
+  "Rathalos": [
+    {
+      "questId": "MISSION_105010",
+      "name": "King of the Skies",
+      "stars": 5,
+      "rank": "high",
+      "variant": "normal",
+      "health": 13500,
+      "multiMonster": false
+    },
+    {
+      "questId": "MISSION_620011",
+      "name": "The Melodic Monarch",
+      "stars": 5,
+      "rank": "high",
+      "variant": "normal",
+      "health": 19350,
+      "multiMonster": false
+    },
+    {
+      "questId": "MISSION_640007",
+      "name": "Endless Sky, Endless Sea",
+      "stars": 7,
+      "rank": "high",
+      "variant": "tempered",
+      "health": 18450,
+      "multiMonster": true
+    },
+    {
+      "questId": "MISSION_630003",
+      "name": "Meat at the Heart of Wyveria",
+      "stars": 8,
+      "rank": "high",
+      "variant": "tempered",
+      "health": 21375,
+      "multiMonster": true
+    },
+    {
+      "questId": "MISSION_640006",
+      "name": "It's Darker than You Think",
+      "stars": 8,
+      "rank": "high",
+      "variant": "tempered",
+      "health": 27675,
+      "multiMonster": true
+    },
+    {
+      "questId": "MISSION_109015",
+      "name": "Hunting Exercise: Tempered Rathalos",
+      "stars": 9,
+      "rank": "high",
+      "variant": "tempered",
+      "health": 39600,
+      "multiMonster": false
+    }
+  ],
+  "Uth Duna": [
+    {
+      "questId": "MISSION_102000",
+      "name": "Veiled by the Tide",
+      "stars": 2,
+      "rank": "low",
+      "variant": "normal",
+      "health": 7976,
+      "multiMonster": false
+    },
+    {
+      "questId": "MISSION_106000",
+      "name": "One Thick Veil!",
+      "stars": 6,
+      "rank": "high",
+      "variant": "normal",
+      "health": 19800,
+      "multiMonster": false
+    },
+    {
+      "questId": "MISSION_620000",
+      "name": "These Roots Run Deep",
+      "stars": 8,
+      "rank": "high",
+      "variant": "arch-tempered",
+      "health": 49500,
+      "multiMonster": false
+    },
+    {
+      "questId": "MISSION_109007",
+      "name": "Hunting Exercise: Tempered Uth Duna",
+      "stars": 9,
+      "rank": "high",
+      "variant": "tempered",
+      "health": 44000,
+      "multiMonster": false
+    },
+    {
+      "questId": "MISSION_650003",
+      "name": "Summons from the Land Beyond",
+      "stars": 10,
+      "rank": "high",
+      "variant": "arch-tempered",
+      "health": 77517,
+      "multiMonster": false
+    }
+  ],
+  "Gogmazios": [
+    {
+      "questId": "MISSION_640008",
+      "name": "Specter of Their Sins",
+      "stars": 9,
+      "rank": "high",
+      "variant": "normal",
+      "health": 410000,
+      "multiMonster": false
+    },
+    {
+      "questId": "MISSION_640011",
+      "name": "Special Assignment: Slay Gogmazios",
+      "stars": 10,
+      "rank": "high",
+      "variant": "normal",
+      "health": 410000,
+      "multiMonster": false
+    }
+  ],
+  "Guardian Arkveld": [
+    {
+      "questId": "MISSION_005360",
+      "name": "The Pale Dream of a Lone Shadow",
+      "stars": 3,
+      "rank": "low",
+      "variant": "normal",
+      "health": 10296,
+      "multiMonster": false
+    }
+  ]
+}

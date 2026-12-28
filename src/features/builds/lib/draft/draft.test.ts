@@ -312,6 +312,26 @@ describe("Gogma Artian in the draft <-> snapshot translation", () => {
     expect(saved.groupBonus?.name).toBe("Group One");
   });
 
+  test("a Build saved without infusion opens, and saves, as infused", () => {
+    const stored = snapshotFromDraft(
+      draft,
+      [],
+      [],
+      catalog,
+      [],
+      [gogma],
+      rules,
+    );
+    const opened = draftFromBuild(buildWith(stored.positions.weapon));
+    expect(opened.composition.weapon.customization).toEqual({
+      ...customization,
+      elementInfusion: true,
+    });
+    expect(
+      toCreateBody(opened).composition.weapon?.customization?.elementInfusion,
+    ).toBe(true);
+  });
+
   test("the Gogma set and group bonus count toward the editor's totals", () => {
     const snapshot = snapshotFromDraft(
       draft,
@@ -330,8 +350,18 @@ describe("Gogma Artian in the draft <-> snapshot translation", () => {
   });
 
   test("a saved Gogma weapon hydrates back to the same draft and save body", () => {
+    const infused: BuildDraft = {
+      ...draft,
+      composition: {
+        ...draft.composition,
+        weapon: {
+          ...draft.composition.weapon,
+          customization: { ...customization, elementInfusion: true },
+        },
+      },
+    };
     const snapshot = snapshotFromDraft(
-      draft,
+      infused,
       [],
       [],
       catalog,
@@ -340,9 +370,9 @@ describe("Gogma Artian in the draft <-> snapshot translation", () => {
       rules,
     );
     const hydrated = draftFromBuild(buildWith(snapshot.positions.weapon));
-    expect(hydrated.composition.weapon).toEqual(draft.composition.weapon);
+    expect(hydrated.composition.weapon).toEqual(infused.composition.weapon);
     expect(toCreateBody(hydrated).composition.weapon).toEqual(
-      toCreateBody(draft).composition.weapon,
+      toCreateBody(infused).composition.weapon,
     );
   });
 

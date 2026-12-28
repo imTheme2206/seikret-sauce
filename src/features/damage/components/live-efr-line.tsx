@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import type { CatalogWeaponLike } from "@/features/damage";
+import { useSelectedTarget } from "@/features/monsters";
 import { cn } from "@/lib/utils";
 import { ChevronRight, Crosshair } from "lucide-react";
 import { liveEfrText } from "../lib/efr-format";
@@ -32,7 +33,8 @@ export const LiveEfrLine = ({
   ...buttonProps
 }: LiveEfrLineProps) => {
   const target = useEfrTarget();
-  const { adapted, result } = useEfrResult({
+  const { isLoading, isError } = useSelectedTarget();
+  const { adapted, partLabel, result } = useEfrResult({
     weapon,
     skills,
     target,
@@ -40,10 +42,13 @@ export const LiveEfrLine = ({
     sharpness: settings.sharpness,
   });
 
-  const { label, value } = liveEfrText({
+  const { label, detail, value } = liveEfrText({
     target,
+    partLabel,
     isModelled: !adapted || adapted.ok,
     total: result?.total ?? null,
+    isLoading,
+    isError,
   });
 
   return (
@@ -66,11 +71,9 @@ export const LiveEfrLine = ({
         </Typography>
         <Typography
           as="span"
-          className="block text-[11px] text-muted-foreground/80"
+          className="block truncate text-[11px] text-muted-foreground/80"
         >
-          {value
-            ? "At 100 MV · open the full simulation"
-            : "Open the damage simulation"}
+          {detail}
         </Typography>
       </span>
       {value && (

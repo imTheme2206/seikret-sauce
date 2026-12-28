@@ -31,12 +31,52 @@ export const WEAK_POINT_THRESHOLD = 0.45;
 export const isWeakPoint = (part: MonsterPart, type: DamageType): boolean =>
   part.multipliers[type] >= WEAK_POINT_THRESHOLD;
 
-/** Highest multiplier first. The sort is stable, so ties keep upstream order. */
+/**
+ * Parts that can only be hit while the monster is in some state (a water film,
+ * a frozen core, an open mouth, a hide that has no HP of its own). This is the
+ * whole list, matched on the upstream part kind; edit it here.
+ */
+const SITUATIONAL_KINDS = /^(.+-hide|waterfilm-.+|frozen-.+|tongue|mouth)$/;
+
+export const isSituational = (
+  part: Pick<MonsterPart, "kind" | "health">,
+): boolean =>
+  SITUATIONAL_KINDS.test(part.kind) ||
+  // Gogmazios's `hide` rows have their own HP and are ordinary parts.
+  (part.kind === "hide" && part.health === null);
+
+export type PartSortKey = "part" | "health" | DamageType;
+export type SortDirection = "ascending" | "descending";
+
+/**
+ * Parts ordered by name, base part HP or a damage type. The sort is stable, so
+ * ties keep upstream order; parts without HP go last either way.
+ */
 export const sortPartsBy = (
   parts: MonsterPart[],
-  type: DamageType,
-): MonsterPart[] =>
-  [...parts].sort((a, b) => b.multipliers[type] - a.multipliers[type]);
+  key: PartSortKey,
+  direction: SortDirection = "descending",
+): MonsterPart[] => {
+  const sign = direction === "ascending" ? 1 : -1;
+  const labels = partLabels(parts);
+  return [...parts].sort((a, b) => {
+    if (key === "part") {
+      return (
+        sign *
+        labels
+          .get(a.id)!
+          .localeCompare(labels.get(b.id)!, undefined, { numeric: true })
+      );
+    }
+    if (key === "health") {
+      if (a.health === null || b.health === null) {
+        return Number(a.health === null) - Number(b.health === null);
+      }
+      return sign * (a.health - b.health);
+    }
+    return sign * (a.multipliers[key] - b.multipliers[key]);
+  });
+};
 
 const titleCase = (kebab: string): string =>
   kebab
@@ -76,5 +116,6 @@ export const elementWeaknesses = (
     .filter((weakness) => weakness.kind === "element")
     .sort((a, b) => b.level - a.level);
 
-export const formatMultiplier = (value: number): string =>
-  Number(value.toFixed(2)).toString();
+/** A 0-1 hitzone multiplier as the whole number the game community quotes. */
+export const formatHitzone = (value: number): string =>
+  String(Math.round(value * 100));

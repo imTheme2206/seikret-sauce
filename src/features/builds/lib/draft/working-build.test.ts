@@ -154,6 +154,20 @@ test("an Artian configuration survives the stored draft and rides the save body"
   expect(noWeapon.composition.weapon?.customization).toBeNull();
 });
 
+test("a draft stored before infusion was automatic reads as infused", () => {
+  const read = (element: string | null) =>
+    parseWorkingBuild({
+      composition: {
+        weapon: {
+          weaponId: "w",
+          customization: { element, elementInfusion: false },
+        },
+      },
+    }).composition.weapon.customization?.elementInfusion;
+  expect(read("fire")).toBe(true);
+  expect(read(null)).toBe(false);
+});
+
 test("a malformed stored customization is repaired field by field", () => {
   const parsed = parseWorkingBuild({
     composition: {
@@ -250,6 +264,16 @@ test("clearing the target leaves the draft alone, and an empty entry is removed"
   expect(loadWorkingTarget()).toBeNull();
 });
 
+test("the quest survives draft saves and clears", () => {
+  stubStorage();
+  const target = { monsterId: "rathalos", partId: null, questId: "quest-1" };
+  saveWorkingTarget(target);
+  saveWorkingBuild({ ...EMPTY_DRAFT, name: "Draft" });
+  expect(loadWorkingTarget()).toEqual(target);
+  clearWorkingBuild();
+  expect(loadWorkingTarget()).toEqual(target);
+});
+
 test("a malformed stored target means no target", () => {
   expect(parseWorkingTarget({ target: { monsterId: 7 } })).toBeNull();
   expect(parseWorkingTarget({ target: "x" })).toBeNull();
@@ -259,4 +283,10 @@ test("a malformed stored target means no target", () => {
       partId: null,
     },
   );
+});
+
+test("a malformed stored quest is dropped, keeping the target", () => {
+  expect(
+    parseWorkingTarget({ target: { monsterId: "m", questId: 3 } }),
+  ).toStrictEqual({ monsterId: "m", partId: null });
 });

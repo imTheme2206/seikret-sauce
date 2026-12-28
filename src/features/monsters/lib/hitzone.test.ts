@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import {
   elementWeaknesses,
-  formatMultiplier,
+  formatHitzone,
+  isSituational,
   isWeakPoint,
   partLabels,
   sortPartsBy,
@@ -71,9 +72,49 @@ test("only element weaknesses are listed, strongest first", () => {
   expect(elementWeaknesses(list).map((w) => w.name)).toEqual(["dragon", "ice"]);
 });
 
-test("multipliers print compactly", () => {
-  expect(formatMultiplier(0)).toBe("0");
-  expect(formatMultiplier(0.65)).toBe("0.65");
-  expect(formatMultiplier(0.7)).toBe("0.7");
-  expect(formatMultiplier(1)).toBe("1");
+test("hitzones read as whole numbers", () => {
+  expect(formatHitzone(0)).toBe("0");
+  expect(formatHitzone(0.65)).toBe("65");
+  expect(formatHitzone(0.07)).toBe("7");
+  expect(formatHitzone(1)).toBe("100");
+});
+
+test("parts only hittable in some state are situational", () => {
+  const is = (kind: string, health: number | null = 100) =>
+    isSituational({ kind, health });
+  for (const kind of [
+    "head-hide",
+    "left-wing-arm-hide",
+    "waterfilm-tail",
+    "frozen-core-waist",
+    "tongue",
+    "mouth",
+  ]) {
+    expect(is(kind)).toBe(true);
+  }
+  expect(is("hide", null)).toBe(true);
+  // Gogmazios's hide has its own HP.
+  expect(is("hide", 150)).toBe(false);
+  expect(is("head", null)).toBe(false);
+  expect(is("head-wear")).toBe(false);
+});
+
+test("parts sort by name and by base part HP, with no HP last", () => {
+  const withHealth = (id: string, name: string, health: number | null) => ({
+    ...part(id, name, {}),
+    health,
+  });
+  const parts = [
+    withHealth("a", "tail", 100),
+    withHealth("b", "hide", null),
+    withHealth("c", "head", 300),
+  ];
+  const ids = (list: MonsterPart[]) => list.map((p) => p.id);
+  expect(ids(sortPartsBy(parts, "part", "ascending"))).toEqual(["c", "b", "a"]);
+  expect(ids(sortPartsBy(parts, "health"))).toEqual(["c", "a", "b"]);
+  expect(ids(sortPartsBy(parts, "health", "ascending"))).toEqual([
+    "a",
+    "c",
+    "b",
+  ]);
 });

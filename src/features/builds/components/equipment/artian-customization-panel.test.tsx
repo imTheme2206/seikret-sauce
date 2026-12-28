@@ -57,7 +57,8 @@ test("a Gogma Artian panel shows its focus, five reinforcement slots and both bo
   const html = render(gogma);
   expect(html).toContain("Artian settings");
   expect(html).toContain("Artian bonus part split");
-  expect(html).toContain('role="switch"');
+  expect(html).not.toContain('role="switch"');
+  expect(html).not.toContain("infusion");
   expect(html).toContain("Gogma Artian · Affinity Focus");
   expect(html).toContain("Reinforcement 5 type");
   expect(html).not.toContain("Reinforcement 6 type");

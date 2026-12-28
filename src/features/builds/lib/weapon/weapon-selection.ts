@@ -9,6 +9,7 @@ import {
   completeArtianBonusParts,
   initialArtianCustomization,
   normalizeCustomization,
+  withInfusion,
 } from "../artian/artian";
 import type {
   ArtianCustomization,
@@ -77,7 +78,9 @@ export const withWeaponCustomization = (
   current: EditorWeaponSelection,
   customization: ArtianCustomization,
 ): EditorWeaponSelection =>
-  current.weaponId ? { ...current, customization } : current;
+  current.weaponId
+    ? { ...current, customization: withInfusion(customization) }
+    : current;
 
 /**
  * Only a Gogma Artian carries a Set/Group Bonus. Drafts and saved state from before that rule may

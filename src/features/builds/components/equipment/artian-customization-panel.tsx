@@ -9,7 +9,6 @@ import type {
 } from "../../types";
 import { ArtianField } from "./artian/artian-field";
 import { ElementField } from "./artian/element-field";
-import { InfusionToggle } from "./artian/infusion-toggle";
 import { PartSplitSlider } from "./artian/part-split-slider";
 import { ReinforcementRow } from "./artian/reinforcement-row";
 import { BonusPair, type BonusOption } from "./bonus-pair";
@@ -34,7 +33,6 @@ const withElement = (
 ): ArtianCustomization => ({
   ...config,
   element,
-  elementInfusion: element === null ? false : config.elementInfusion,
   reinforcements:
     element === null
       ? config.reinforcements.filter((item) => item.type !== "element")
@@ -43,7 +41,7 @@ const withElement = (
 
 /**
  * The in-game Artian / Gogma Artian customization under the weapon row: element,
- * the Artian bonus of each forged part, element infusion and the reinforcements
+ * the Artian bonus of each forged part and the reinforcements
  * (levels I / II / III / EX on a Gogma Artian), plus a Gogma Artian's rolled Set
  * and Group Bonus. The derived stats it produces are shown in the weapon's own
  * stat block; the rules behind them come from the backend (ADR-0014).
@@ -86,20 +84,11 @@ export const ArtianCustomizationPanel = ({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-3">
-          <ElementField
-            value={config.element}
-            elements={panel.elements}
-            onChange={(element) => changeConfig(withElement(config, element))}
-          />
-          <InfusionToggle
-            checked={config.elementInfusion}
-            canInfuse={panel.canInfuse}
-            onChange={(elementInfusion) =>
-              changeConfig({ ...config, elementInfusion })
-            }
-          />
-        </div>
+        <ElementField
+          value={config.element}
+          elements={panel.elements}
+          onChange={(element) => changeConfig(withElement(config, element))}
+        />
         <PartSplitSlider
           attackParts={config.attackParts}
           affinityParts={config.affinityParts}

@@ -144,7 +144,8 @@ export type ArtianReinforcement = {
 /**
  * What the hunter configures on an Artian / Gogma Artian weapon. `attackParts`
  * and `affinityParts` count the forged parts carrying each Artian bonus (three
- * parts in total at most); `elementInfusion` is the bonus for three matching parts.
+ * parts in total at most); `elementInfusion` is the bonus for three matching parts,
+ * which every element has (see `withInfusion`).
  */
 export type ArtianCustomization = {
   element: ArtianElement | null;
@@ -167,8 +168,6 @@ export type EditorArtianPanel = {
   /** Levels available per reinforcement type. */
   levels: Record<ArtianReinforcementType, ArtianReinforcementLevel[]>;
   maxReinforcements: number;
-  /** Whether an element infusion exists for the chosen kind and element. */
-  canInfuse: boolean;
   sharpnessBonus: number;
   ammoBonus: number;
   /** First rule the configuration breaks, as a sentence; `null` when valid. */

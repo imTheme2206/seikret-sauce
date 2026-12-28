@@ -6,7 +6,10 @@ import type {
   WeaponKind,
 } from "@/features/builds/types";
 import { buildWeaponRowFor } from "@/features/builds/lib/weapon/weapon-rows";
-import { equipWeapon } from "@/features/builds/lib/weapon/weapon-selection";
+import {
+  equipWeapon,
+  withWeaponCustomization,
+} from "@/features/builds/lib/weapon/weapon-selection";
 import { toast } from "@/hooks/use-toast";
 import { useMemo, useState } from "react";
 import { forgeIssue } from "../lib/forge-issue";
@@ -138,7 +141,9 @@ export const useForgeWeapon = ({
         equipWeapon(current, weaponId, catalog.weapons, catalog.artianRules),
       ),
     setCustomization: (customization: ArtianCustomization) =>
-      setSelection((current) => ({ ...current, customization })),
+      setSelection((current) =>
+        withWeaponCustomization(current, customization),
+      ),
     setBonus: (kind: "setBonusId" | "groupBonusId", bonusId: string | null) =>
       setSelection((current) => ({ ...current, [kind]: bonusId })),
   };

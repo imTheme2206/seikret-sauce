@@ -16,23 +16,12 @@ import { MonsterPicker } from "./monster-picker";
 type MonsterBrowserProps = {
   state: MonsterBrowserState;
   onMonsterChange: (monsterId: string) => void;
-  selectedPartId: string | null;
-  onSelectPart: (partId: string | null) => void;
-  /** Copy that differs between studying a monster and picking a target part. */
-  copy: {
-    emptyTitle: string;
-    emptyDescription: string;
-    hitzoneDescription: string;
-  };
 };
 
 /** Monster picker, then the chosen monster's overview and part hitzones. */
 export const MonsterBrowser = ({
   state,
   onMonsterChange,
-  selectedPartId,
-  onSelectPart,
-  copy,
 }: MonsterBrowserProps) => {
   const { list, monsterId, monster, isLoading, error } = state;
 
@@ -58,8 +47,8 @@ export const MonsterBrowser = ({
       {!list.error && !monsterId && !list.isLoading && (
         <EmptyState
           icon={Crosshair}
-          title={copy.emptyTitle}
-          description={copy.emptyDescription}
+          title="No monster chosen"
+          description="Pick a monster above to see its hitzones and weaknesses."
           compact
         />
       )}
@@ -72,18 +61,18 @@ export const MonsterBrowser = ({
         <>
           <MonsterOverview monster={monster} />
           <Card>
-            <CardHeader className="px-4 sm:px-6">
+            <CardHeader className="px-3 sm:px-6">
               <CardTitle className="font-display tracking-wide">
                 Hitzones
               </CardTitle>
-              <CardDescription>{copy.hitzoneDescription}</CardDescription>
+              <CardDescription>
+                How much damage each part takes, as a percentage. Press a column
+                heading to sort.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="px-4 sm:px-6">
-              <HitzoneTable
-                parts={monster.parts}
-                selectedPartId={selectedPartId}
-                onSelectPart={onSelectPart}
-              />
+            <CardContent className="px-1 sm:px-6">
+              {/* Keyed so a new monster starts from the default sort. */}
+              <HitzoneTable key={monster.id} parts={monster.parts} />
             </CardContent>
           </Card>
         </>

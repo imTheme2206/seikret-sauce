@@ -7,5 +7,6 @@ export type {
   MonsterDetail,
   MonsterListItem,
   MonsterPart,
+  MonsterQuest,
   MonsterWeakness,
 } from "./types";

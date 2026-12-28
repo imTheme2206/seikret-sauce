@@ -1,3 +1,4 @@
+import { BuildApiError } from "@/features/builds/lib/errors";
 import { useHuntTarget } from "./use-hunt-target";
 import { useMonster } from "./use-monsters";
 import type { MonsterDetail, MonsterPart } from "../types";
@@ -5,9 +6,11 @@ import type { MonsterDetail, MonsterPart } from "../types";
 export type SelectedTarget = {
   /** The chosen monster resolved against the current catalog; null when none is chosen or it is gone. */
   monster: MonsterDetail | null;
-  /** The chosen part of that monster; null when the whole monster is targeted or the part is gone. */
+  /** The pinned part of that monster; null when none is pinned or the part is gone. */
   part: MonsterPart | null;
   isLoading: boolean;
+  /** A monster is chosen and there is no data for it. */
+  isError: boolean;
 };
 
 /**
@@ -20,10 +23,19 @@ export const useSelectedTarget = (): SelectedTarget => {
   const { target } = useHuntTarget();
   const { monster, isLoading, error } = useMonster(target?.monsterId ?? null);
 
-  const resolved = error ? null : (monster ?? null);
+  // A failed refresh keeps the data already loaded.
+  const resolved = monster ?? null;
+  // A monster the server no longer has is "nothing chosen": not a failure, and
+  // not loading while SWR retries.
+  const isMissing = error instanceof BuildApiError && error.status === 404;
   const part =
     resolved?.parts.find((candidate) => candidate.id === target?.partId) ??
     null;
 
-  return { monster: resolved, part, isLoading };
+  return {
+    monster: resolved,
+    part,
+    isLoading: isLoading && !isMissing,
+    isError: Boolean(error) && !monster && !isMissing,
+  };
 };

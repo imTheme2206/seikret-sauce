@@ -8,6 +8,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { CatalogWeaponLike } from "@/features/damage";
+import { useHuntTarget, useSelectedTarget } from "@/features/monsters";
+import { MonsterPicker } from "@/features/monsters/components/monster-picker";
+import { useMonsterBrowser } from "@/features/monsters/hooks/use-monster-browser";
 import { Calculator } from "lucide-react";
 import { useState } from "react";
 import type { HunterStatusSkill } from "@/features/builds/lib/status/hunter-status";
@@ -16,6 +19,7 @@ import {
   type DamageSettings,
 } from "../hooks/use-damage-settings";
 import { useEfrTarget } from "../hooks/use-efr-target";
+import { dialogTargetState } from "../lib/dialog-target-state";
 import { EfrPanelView } from "./efr-panel";
 
 type DamageDialogProps = {
@@ -41,13 +45,39 @@ type BodyProps = Pick<DamageDialogProps, "weapon" | "skills"> & {
 
 /** Mounted only while open, so the target catalogue is fetched on demand. */
 const DamageDialogBody = ({ weapon, skills, settings }: BodyProps) => {
+  const {
+    target: stored,
+    selectMonster,
+    selectPart,
+    selectQuest,
+  } = useHuntTarget();
+  const browser = useMonsterBrowser(stored?.monsterId ?? null);
   const target = useEfrTarget();
+  const selected = useSelectedTarget();
+  const { list } = browser;
+  const state = dialogTargetState({
+    storedId: stored?.monsterId ?? null,
+    list,
+    selected,
+  });
 
   return (
     <EfrPanelView
       weapon={weapon}
       skills={skills}
       target={target}
+      picker={
+        <MonsterPicker
+          monsters={state.monsters}
+          value={stored?.monsterId ?? null}
+          isLoading={list.isLoading}
+          onChange={selectMonster}
+        />
+      }
+      isLoadingTarget={state.isLoading}
+      targetError={state.isError}
+      onSelectPart={selectPart}
+      onSelectQuest={selectQuest}
       uptimes={settings.uptimes}
       onUptime={settings.setUptime}
       sharpness={settings.sharpness}
@@ -95,12 +125,13 @@ export const DamageDialog = ({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto p-4 sm:max-w-[min(56rem,calc(100%-2rem))] sm:p-6">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">
             Damage simulation
           </DialogTitle>
-          <DialogDescription>
+          {/* A build name can be one long unbroken word. */}
+          <DialogDescription className="[overflow-wrap:anywhere]">
             {subject}
             {note ? ` · ${note}` : ""}
           </DialogDescription>

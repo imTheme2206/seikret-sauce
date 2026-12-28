@@ -487,6 +487,36 @@ describe("editing a saved build", () => {
     expect(current.isLoadingBuild).toBe(false);
   });
 
+  test("opening a Build saved without infusion is not an edit or a conflict", () => {
+    const old = savedRevision(1);
+    const customization = { ...roll("old", "set", "group").customization };
+    cached = {
+      build: {
+        ...old,
+        composition: {
+          positions: {
+            weapon: {
+              ...old.composition.positions.weapon,
+              weaponId: "gogma",
+              customization: {
+                config: { ...customization, element: "fire" },
+              },
+            },
+          },
+        },
+      } as unknown as SavedBuild,
+    };
+    const editor = mount("b1");
+    const { current } = editor;
+    expect(current.draft.composition.weapon.customization?.elementInfusion).toBe(
+      true,
+    );
+    expect(current.isDirty).toBe(false);
+    expect(current.hasRevisionConflict).toBe(false);
+    expect(current.message).toBeNull();
+    expect(replaced).toEqual([]);
+  });
+
   test("saves against the revision it opened, not a newer cached one", async () => {
     const editor = mount("b1");
     editor.act((hook) => hook.patchDraft({ name: "My edit" }));

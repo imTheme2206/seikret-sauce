@@ -95,6 +95,11 @@ describe("adaptWeapon", () => {
     expect(result.ok && result.maxSharpness).toBe("green");
   });
 
+  test("an override above the weapon's best colour is clamped to it", () => {
+    const result = adaptWeapon(weapon(), "white");
+    expect(result.ok && result.weapon.sharpness).toBe("green");
+  });
+
   test("weapons without a bar stay without sharpness even with an override", () => {
     const result = adaptWeapon(
       weapon({ kind: "bow", sharpness: null }),

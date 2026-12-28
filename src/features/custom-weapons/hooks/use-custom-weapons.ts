@@ -1,3 +1,4 @@
+import { withInfusion } from "@/features/builds/lib/artian/artian";
 import { useApi } from "@/hooks/use-api";
 import { useAuth } from "@/hooks/use-auth";
 import useSWR from "swr";
@@ -26,6 +27,12 @@ const toError = (error: unknown, fallback: string): Error => {
   return new Error(fallback);
 };
 
+/** Rolls saved before infusion was automatic are read as infused. */
+const readRoll = (roll: CustomWeapon): CustomWeapon => ({
+  ...roll,
+  customization: withInfusion(roll.customization),
+});
+
 /** CRUD for saved Artian / Gogma Artian configurations owned by the signed-in hunter. */
 export const useCustomWeapons = ({
   revalidateOnFocus = false,
@@ -39,7 +46,7 @@ export const useCustomWeapons = ({
     async () => {
       try {
         const { data } = await api("/api/custom-weapons").method("get").create()({});
-        return data as unknown as CustomWeapon[];
+        return (data as unknown as CustomWeapon[]).map(readRoll);
       } catch (requestError) {
         throw toError(requestError, "Failed to load saved weapons.");
       }
@@ -52,7 +59,7 @@ export const useCustomWeapons = ({
       const { data: created } = await api("/api/custom-weapons")
         .method("post")
         .create()(input);
-      await mutate((previous) => [...(previous ?? []), created as unknown as CustomWeapon], {
+      await mutate((previous) => [...(previous ?? []), readRoll(created as unknown as CustomWeapon)], {
         revalidate: false,
       });
     } catch (requestError) {

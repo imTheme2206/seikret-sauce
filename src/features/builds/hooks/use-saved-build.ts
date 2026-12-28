@@ -1,8 +1,11 @@
+import { useMemo } from "react";
 import useSWR from "swr";
 import { useApi } from "@/hooks/use-api";
+import { withInfusedSnapshot } from "../lib/artian/artian";
 import { toBuildApiError } from "../lib/errors";
 import { buildKeys } from "./keys";
 import type { SavedBuild } from "../types";
+import { useArtianRules } from "./use-catalog";
 
 /** One saved build by id — public builds included, hence no auth gate. */
 export const useSavedBuild = (id: string | undefined) => {
@@ -32,5 +35,24 @@ export const useSavedBuild = (id: string | undefined) => {
    */
   const reload = () => result.mutate(fetchBuild(), { revalidate: false });
 
-  return { ...result, build: result.data, reload };
+  // Only a snapshot stored without its infusion needs the rules table.
+  const config = result.data?.composition.positions.weapon?.customization?.config;
+  const rules = useArtianRules(
+    Boolean(config?.element) && !config?.elementInfusion,
+  );
+  const build = useMemo(
+    () =>
+      result.data && rules.data
+        ? withInfusedSnapshot(result.data, rules.data)
+        : result.data,
+    [result.data, rules.data],
+  );
+
+  return {
+    ...result,
+    // A failing request turns `isLoading` back on at every retry; only the first load waits.
+    isLoading: result.isLoading || (rules.isLoading && !rules.error),
+    build,
+    reload,
+  };
 };

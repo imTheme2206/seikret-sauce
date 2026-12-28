@@ -26,6 +26,25 @@ export type BuildCatalog = WeaponCatalog & {
 /** Immutable reference data: never revalidated on focus, shared by all build screens. */
 const CATALOG_OPTIONS = { revalidateOnFocus: false } as const;
 
+/** The Artian rules table; `enabled` false fetches nothing. */
+export const useArtianRules = (enabled = true) => {
+  const { api } = useApi();
+
+  return useSWR<ArtianRules>(
+    enabled ? buildKeys.catalog("artian-rules") : null,
+    async () => {
+      try {
+        return (
+          await api("/api/mh-wilds/artian-rules").method("get").create()({})
+        ).data;
+      } catch (error) {
+        throw toBuildApiError(error);
+      }
+    },
+    CATALOG_OPTIONS,
+  );
+};
+
 /**
  * The weapon catalog, Artian rules and Skill Catalog (for bonus names): everything the weapon
  * picker needs, shared by the Build Editor and the Loadout Optimizer.
@@ -51,19 +70,7 @@ export const useWeaponCatalog = (): WeaponCatalog => {
     CATALOG_OPTIONS,
   );
 
-  const artianRules = useSWR<ArtianRules>(
-    buildKeys.catalog("artian-rules"),
-    async () => {
-      try {
-        return (
-          await api("/api/mh-wilds/artian-rules").method("get").create()({})
-        ).data;
-      } catch (error) {
-        throw toBuildApiError(error);
-      }
-    },
-    CATALOG_OPTIONS,
-  );
+  const artianRules = useArtianRules();
 
   return {
     weapons: weapons.data ?? [],

@@ -51,12 +51,15 @@ type-specific data. Distinct from the **weapon bonus** pair below (backend ADR-0
 
 **Artian customization**:
 The in-game configuration of an Artian or Gogma Artian **Weapon** (catalog rows whose `artian` field is set, backend
-ADR-0014): element, the Artian bonus of each forged part, element infusion and up to five reinforcements (levels
+ADR-0014): element, the Artian bonus of each forged part and up to five reinforcements (levels
 I/II/III/EX on a Gogma Artian), edited in the panel under the weapon row (`artian-customization-panel.tsx`). The
 weapon's effective damage, affinity and element are derived by `artian.ts` from the catalog row, that configuration and
 the rules table served by `/api/mh-wilds/artian-rules` (the numbers are never restated in the frontend), and are what
 the calculator, the snapshot and the saved Build carry. A Gogma Artian's rolled Set and Group Bonus are chosen in
-the same panel and count +1 toward their bonuses; no other weapon carries a bonus.
+the same panel and count +1 toward their bonuses; no other weapon carries a bonus. Element infusion is not a choice:
+an Artian is always infused, so `elementInfusion` is derived (`withInfusion`: a chosen element on a kind that has an
+infusion; bowguns have none). Saved rolls, drafts and Saved Builds stored without it are read as infused, and a Saved
+Build is stored that way on its next save.
 
 **Bonus requirement**:
 The Set and/or Group Bonus of a **bonus-only weapon** (bonuses saved with no weapon: an optimizer import or an older
@@ -64,7 +67,29 @@ Build), as the Build was opened. Each counts one piece, and only a Gogma Artian 
 state kept beside the draft, never part of it or of a request (`builds/lib/weapon/weapon-requirement.ts`).
 
 **Target**:
-The monster (and optionally one of its parts) the hunter is preparing for, chosen on `/monsters` from the catalog served by `/api/mh-wilds/monsters` (backend ADR-0015). It is persisted beside the **Working Build** draft in `working-build.ts` but is never part of a Saved Build; `useSelectedTarget()` resolves it to live catalog data. A hitzone multiplier of 0.45 or more for the selected damage type is a **weak point**.
+The monster the hunter is preparing for, chosen on `/monsters` or in the damage simulation from the catalog served by
+`/api/mh-wilds/monsters` (backend ADR-0015), and optionally a **pinned part**. Without a pin the numbers are for the
+**best part**: the highest total damage for this weapon and these skills at 100 motion value, ignoring **situational
+parts** (all of them count only when a monster has nothing else). Choosing another monster drops the pin. It is
+persisted beside the **Working Build** draft in `working-build.ts` (with the `questId` of the chosen **Quest HP**)
+but is never part of a Saved Build; `useSelectedTarget()` resolves it to live catalog data,
+and a pinned part the monster no longer has counts as no pin. A hitzone multiplier of 0.45 (shown as 45) or more for
+the selected damage type is a **weak point**. The `/monsters` hitzone table is a sortable reference; parts are pinned
+in the simulation's part table, which lists ordinary parts first and situational parts as their own group.
+Only slash, blunt and pierce have weak points; element and stun values are never marked.
+
+**Quest HP**:
+A monster's solo HP in one quest, at the middle HP roll (`questHealth.quests` of the monster detail; absent, `null` or
+empty when the API has none, and then nothing about it is shown). One tier (stars and variant) can have two values,
+so a quest is chosen by `questId`. Without a choice it is the hardest **tempered** quest (stars, then HP), or else the
+hardest normal one; arch-tempered is only chosen by hand. The simulation shows the hits it takes at 100 motion value on
+the shown part, which compares builds and is not a hunt time. `/monsters` lists every quest; its "Base HP" is the value
+before quest scaling.
+
+**Situational part**:
+A part that can only be hit while the monster is in some state: a `hide` without HP of its own, `*-hide`,
+`waterfilm-*`, `frozen-*`, `tongue` and `mouth` (the list is `isSituational` in `monsters/lib/hitzone.ts`).
+Gogmazios's `hide` parts have HP and are ordinary parts.
 
 **Working Build**:
 The unsaved Build Editor draft. A new build's draft is persisted to localStorage (`working-build.ts`) so picks

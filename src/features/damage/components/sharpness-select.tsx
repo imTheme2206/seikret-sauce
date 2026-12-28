@@ -14,7 +14,7 @@ const AUTO_SHARPNESS = "auto";
 type SharpnessSelectProps = {
   value: SharpnessColor | null;
   /** The weapon's best colour, used when the hunter picks "Weapon max". */
-  maxSharpness: string | null;
+  maxSharpness: SharpnessColor | null;
   onChange: (color: SharpnessColor | null) => void;
 };
 
@@ -41,7 +41,10 @@ export const SharpnessSelect = ({
         <SelectItem value={AUTO_SHARPNESS}>
           Weapon max ({maxSharpness ?? "none"})
         </SelectItem>
-        {SHARPNESS_COLORS.map((color) => (
+        {SHARPNESS_COLORS.slice(
+          0,
+          maxSharpness ? SHARPNESS_COLORS.indexOf(maxSharpness) + 1 : 0,
+        ).map((color) => (
           <SelectItem key={color} value={color}>
             {titleCase(color)}
           </SelectItem>

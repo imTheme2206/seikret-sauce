@@ -33,7 +33,7 @@ test("lists only the configured parts of a roll", () => {
       },
       sharpnessBonus: 50,
     }),
-  ).toEqual(["Fire (infused)", "Attack parts 2", "Attack II", "Sharpness +50"]);
+  ).toEqual(["Fire", "Attack parts 2", "Attack II", "Sharpness +50"]);
 
   expect(
     artianConfigLabels({

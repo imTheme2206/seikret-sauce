@@ -47,6 +47,17 @@ export const maxSharpnessColor = (
 const isElementKey = (name: string): name is ElementKey =>
   (ELEMENT_NAMES as readonly string[]).includes(name);
 
+/** The override, never above the weapon's best colour; that colour without one. */
+const clampSharpness = (
+  override: SharpnessColor | null | undefined,
+  max: SharpnessColor | null,
+): SharpnessColor | null =>
+  override &&
+  max &&
+  SHARPNESS_COLORS.indexOf(override) < SHARPNESS_COLORS.indexOf(max)
+    ? override
+    : max;
+
 export const adaptWeapon = (
   weapon: CatalogWeaponLike,
   sharpnessOverride?: SharpnessColor | null,
@@ -83,7 +94,10 @@ export const adaptWeapon = (
             display: elementSpecial.damage.display,
           }
         : null,
-      sharpness: weapon.sharpness === null ? null : (sharpnessOverride ?? max),
+      sharpness:
+        weapon.sharpness === null
+          ? null
+          : clampSharpness(sharpnessOverride, max),
     },
     maxSharpness: max,
     ignoredSpecials: visible

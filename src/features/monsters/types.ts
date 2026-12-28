@@ -18,10 +18,10 @@ export type MonsterListItem = JsonResponse<
   "/api/mh-wilds/monsters",
   "get"
 >[number];
-export type MonsterDetail = JsonResponse<
-  "/api/mh-wilds/monsters/{id}",
-  "get"
->;
+export type MonsterDetail = JsonResponse<"/api/mh-wilds/monsters/{id}", "get">;
 export type MonsterPart = MonsterDetail["parts"][number];
 export type MonsterWeakness = MonsterDetail["weaknesses"][number];
+export type MonsterQuest = NonNullable<
+  MonsterDetail["questHealth"]
+>["quests"][number];
 export type DamageType = keyof MonsterPart["multipliers"];
