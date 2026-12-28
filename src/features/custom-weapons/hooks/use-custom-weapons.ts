@@ -7,7 +7,12 @@ import type { CreateCustomWeaponInput, CustomWeapon } from "../types";
 export type UseCustomWeapons = {
   weapons: CustomWeapon[];
   isLoading: boolean;
+  /** True during any fetch, including a refetch over data already shown. */
+  isValidating: boolean;
   error: Error | null;
+  isSignedIn: boolean;
+  /** True until the session is known, while `isSignedIn` is not yet meaningful. */
+  isAuthLoading: boolean;
   create: (input: CreateCustomWeaponInput) => Promise<void>;
   remove: (id: string) => Promise<void>;
   retry: () => void;
@@ -22,12 +27,14 @@ const toError = (error: unknown, fallback: string): Error => {
 };
 
 /** CRUD for saved Artian / Gogma Artian configurations owned by the signed-in hunter. */
-export const useCustomWeapons = (): UseCustomWeapons => {
-  const { session } = useAuth();
+export const useCustomWeapons = ({
+  revalidateOnFocus = false,
+}: { revalidateOnFocus?: boolean } = {}): UseCustomWeapons => {
+  const { session, isLoading: isAuthLoading } = useAuth();
   const { api } = useApi();
   const userId = session?.user.id ?? null;
 
-  const { data, isLoading, error, mutate } = useSWR<CustomWeapon[]>(
+  const { data, isLoading, isValidating, error, mutate } = useSWR<CustomWeapon[]>(
     userId ? ["custom-weapons", userId] : null,
     async () => {
       try {
@@ -37,7 +44,7 @@ export const useCustomWeapons = (): UseCustomWeapons => {
         throw toError(requestError, "Failed to load saved weapons.");
       }
     },
-    { revalidateOnFocus: false },
+    { revalidateOnFocus },
   );
 
   const create = async (input: CreateCustomWeaponInput) => {
@@ -67,7 +74,10 @@ export const useCustomWeapons = (): UseCustomWeapons => {
   return {
     weapons: data ?? [],
     isLoading,
+    isValidating,
     error: error ?? null,
+    isSignedIn: Boolean(session),
+    isAuthLoading,
     create,
     remove,
     retry: () => void mutate(),

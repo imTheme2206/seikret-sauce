@@ -94,7 +94,7 @@ const editBuildRoute = createRoute({
   path: "/builds/$buildId/edit",
   component: () => {
     const { buildId } = editBuildRoute.useParams();
-    return <BuildEditorPage buildId={buildId} />;
+    return <BuildEditorPage key={buildId} buildId={buildId} />;
   },
 });
 

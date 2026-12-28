@@ -1,4 +1,5 @@
 import { Typography } from "@/components/ui/typography";
+import { cn } from "@/lib/utils";
 import { CircleSlash, Swords } from "lucide-react";
 import { artianFamilyLabel } from "../../lib/artian/artian-labels";
 import type { SnapshotWeapon } from "../../types";
@@ -43,7 +44,12 @@ const statLine = (weapon: SnapshotWeapon): string =>
     .filter(Boolean)
     .join(" · ");
 
-/** Legacy bonus-only weapons (saved before the weapon catalog) have no item to show. */
+const NEEDS_GOGMA = "Needs a Gogma Artian weapon";
+
+/** A bonus-only weapon has no item, only bonuses that a Gogma Artian has to provide. */
+const needsGogma = (weapon: SnapshotWeapon | null) =>
+  !weapon?.weaponId && weaponBonuses(weapon).length > 0;
+
 const WeaponBonusSummary = ({ weapon }: EquippedWeaponRowProps) => {
   const bonuses = weaponBonuses(weapon);
 
@@ -122,8 +128,8 @@ const WeaponDetail = ({ weapon }: { weapon: SnapshotWeapon }) => (
 
 /**
  * Read-only counterpart of the editor's weapon card, rendered from a saved
- * snapshot. A snapshot with a `weaponId` shows the full weapon; a legacy one
- * (bonuses only, ADR-0005) keeps its original bonus-only rendering.
+ * snapshot. A snapshot with a `weaponId` shows the full weapon; a bonus-only
+ * one (ADR-0005) shows its bonuses and that they need a Gogma Artian.
  */
 export const EquippedWeaponRow = ({ weapon }: EquippedWeaponRowProps) => (
   <HunterPanel className="grid min-h-28 sm:grid-cols-[145px_1fr]">
@@ -136,7 +142,15 @@ export const EquippedWeaponRow = ({ weapon }: EquippedWeaponRowProps) => (
     {weapon?.weaponId ? (
       <WeaponDetail weapon={weapon} />
     ) : (
-      <div className="flex items-center justify-center p-4 sm:justify-start">
+      <div
+        className={cn(
+          "flex flex-col justify-center gap-1.5 p-4 sm:items-start",
+          needsGogma(weapon) ? "items-start" : "items-center",
+        )}
+      >
+        {needsGogma(weapon) && (
+          <Typography className="text-sm font-medium">{NEEDS_GOGMA}</Typography>
+        )}
         <WeaponBonusSummary weapon={weapon} />
       </div>
     )}
@@ -148,10 +162,8 @@ export const EquippedWeaponCell = ({ weapon }: EquippedWeaponRowProps) => (
   <EquipmentCell
     icon={<WeaponGlyph weapon={weapon} small />}
     caption={weapon?.kind ? titleCase(weapon.kind) : "Weapon"}
-    name={
-      weapon?.name ??
-      (weaponBonuses(weapon).length > 0 ? "Bonuses only" : undefined)
-    }
+    name={weapon?.name ?? (needsGogma(weapon) ? NEEDS_GOGMA : undefined)}
+    wrapName={needsGogma(weapon)}
     className="sm:col-span-2"
   >
     {weapon?.weaponId && (

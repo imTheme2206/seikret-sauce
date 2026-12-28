@@ -4,17 +4,25 @@ import { toast } from "@/hooks/use-toast";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EMPTY_DRAFT } from "../../config";
-import { draftFromBuild, snapshotFromDraft } from "../../lib/draft/draft";
+import { snapshotFromDraft } from "../../lib/draft/draft";
+import { newerBuild, openBuild } from "../../lib/draft/open-build";
 import { buildErrorMessage, isRevisionConflict } from "../../lib/errors";
 import { buildGearRows } from "../../lib/gear/gear-rows";
 import { createHunterStatus } from "../../lib/status/hunter-status";
 import {
   dropStrayBonuses,
-  equipWeapon,
   weaponProblem,
   withWeaponBonus,
   withWeaponCustomization,
 } from "../../lib/weapon/weapon-selection";
+import {
+  equipInEditor,
+  fittingSelection,
+  openedRequirement,
+  rememberFitting,
+  withRequiredBonuses,
+  type RequirementState,
+} from "../../lib/weapon/weapon-requirement";
 import { buildWeaponRow } from "../../lib/weapon/weapon-rows";
 import {
   clearWorkingBuild,
@@ -27,6 +35,7 @@ import type {
   BuildDraft,
   DecorationAssignment,
   PositionKey,
+  SavedBuild,
   WeaponKind,
 } from "../../types";
 import { decodeTalismanValue, toCreateBody } from "../../lib/utils";
@@ -40,13 +49,18 @@ export const useBuildEditor = (buildId?: string) => {
   const navigate = useNavigate();
   const catalog = useCatalog();
   const talismans = useTalismans();
-  const customWeapons = useCustomWeapons();
+  // A roll forged in another tab (the My Weapons link) shows up on return.
+  const customWeapons = useCustomWeapons({ revalidateOnFocus: true });
   const existing = useSavedBuild(buildId);
   const { createBuild, replaceBuild } = useBuildApi();
 
   // A new build resumes the locally persisted Working Build; an existing one is hydrated from the server.
   const [draft, setDraft] = useState<BuildDraft>(() =>
     buildId ? EMPTY_DRAFT : loadWorkingBuild(),
+  );
+  // The bonus-only pair the Build was opened with; kept beside the draft, so it never dirties it.
+  const [requirement, setRequirement] = useState(() =>
+    openedRequirement(draft.composition.weapon),
   );
   // Weapon type picked in the UI. Only matters while no weapon is equipped (see `buildWeaponRow`).
   const [chosenWeaponKind, setChosenWeaponKind] = useState<WeaponKind | null>(
@@ -56,7 +70,11 @@ export const useBuildEditor = (buildId?: string) => {
   const [baseline, setBaseline] = useState<BuildDraft>(EMPTY_DRAFT);
   // Errors stay hidden until the first save attempt, then track the draft live so they clear when fixed.
   const [showErrors, setShowErrors] = useState(false);
-  const [hydratedId, setHydratedId] = useState<string | null>(null);
+  // The Saved Build revision the draft was opened from, which a save replaces.
+  const [opened, setOpened] = useState<{
+    id: string;
+    revision: number;
+  } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [hasRevisionConflict, setHasRevisionConflict] = useState(false);
@@ -67,26 +85,44 @@ export const useBuildEditor = (buildId?: string) => {
     if (!buildId) saveWorkingBuild(draft);
   }, [buildId, draft]);
 
+  const isOpened = Boolean(buildId) && opened?.id === buildId;
+  const isDirty = useMemo(
+    () => JSON.stringify(draft) !== JSON.stringify(baseline),
+    [draft, baseline],
+  );
+
+  const hydrate = (build: SavedBuild) => {
+    const next = openBuild(build, {
+      armors: catalog.armors,
+      decorations: catalog.decorations,
+      weapons: catalog.weapons,
+      bonuses: catalog.skillCatalog?.response.bonuses,
+    });
+    setDraft(next.draft);
+    setBaseline(next.draft);
+    setRequirement(next.requirement);
+    setOpened({ id: next.id, revision: next.revision });
+    // A conflict raised against the replaced revision no longer applies.
+    setHasRevisionConflict(false);
+  };
+
   useEffect(() => {
     if (
       existing.build &&
       !catalog.isLoading &&
       !catalog.error &&
-      hydratedId !== existing.build.id
+      (opened?.id !== existing.build.id ||
+        // A later revision replaces an untouched draft. Not while saving: our own
+        // write reaches the cache before `opened` catches up.
+        (!isDirty && !isSaving && existing.build.revision > opened.revision))
     ) {
-      const hydrated = draftFromBuild(existing.build, {
-        armors: catalog.armors,
-        decorations: catalog.decorations,
-        weapons: catalog.weapons,
-        bonuses: catalog.skillCatalog?.response.bonuses,
-      });
-      setDraft(hydrated);
-      setBaseline(hydrated);
-      setHydratedId(existing.build.id);
+      hydrate(existing.build);
     }
   }, [
     existing.build,
-    hydratedId,
+    opened,
+    isDirty,
+    isSaving,
     catalog.isLoading,
     catalog.error,
     catalog.armors,
@@ -109,7 +145,8 @@ export const useBuildEditor = (buildId?: string) => {
   }, [draft.composition.weapon, catalog.weapons]);
 
   useEffect(() => {
-    if (buildId && existing.error) {
+    // Once opened, a failed background refetch leaves the hunter's edits on screen.
+    if (buildId && existing.error && !isOpened) {
       toast({
         variant: "destructive",
         title: "Could not open loadout",
@@ -193,20 +230,61 @@ export const useBuildEditor = (buildId?: string) => {
     if (equipped && equipped.kind !== kind) setWeapon("");
   };
 
-  /** Empty `weaponId` unequips the weapon (see `equipWeapon` for what carries over). */
-  const setWeapon = (weaponId: string) =>
+  const rememberWeapon = () =>
+    setRequirement((state) => rememberFitting(state, draft.composition.weapon));
+
+  /** Empty `weaponId` unequips the weapon (see `equipInEditor` for what carries over). */
+  const setWeapon = (weaponId: string) => {
+    rememberWeapon();
     setDraft((current) => ({
       ...current,
       composition: {
         ...current.composition,
-        weapon: equipWeapon(
+        weapon: equipInEditor(
           current.composition.weapon,
           weaponId,
+          requirement.required,
           catalog.weapons,
           catalog.artianRules,
         ),
       },
     }));
+  };
+
+  /** Puts back the last selection that provided the requirement, jewels and all. */
+  const undoWeapon = () => {
+    const weapon = fittingSelection(requirement);
+    if (!weapon) return;
+    setDraft((current) => ({
+      ...current,
+      composition: { ...current.composition, weapon },
+    }));
+  };
+
+  /** Move the requirement between active and removed, updating a weapon-less draft to match. */
+  const swapRequirement = (next: Omit<RequirementState, "fitting">) => {
+    // A weapon remembered before the swap is not something to undo back to.
+    setRequirement({ ...next, fitting: null });
+    setDraft((current) => ({
+      ...current,
+      composition: {
+        ...current.composition,
+        weapon: withRequiredBonuses(current.composition.weapon, next.required),
+      },
+    }));
+  };
+
+  const removeRequirement = () => {
+    if (requirement.required) {
+      swapRequirement({ required: null, removed: requirement.required });
+    }
+  };
+
+  const restoreRequirement = () => {
+    if (requirement.removed) {
+      swapRequirement({ required: requirement.removed, removed: null });
+    }
+  };
 
   /** Copy a saved Artian roll into this build as a snapshot. */
   const setSavedWeapon = (savedWeaponId: string) => {
@@ -214,6 +292,7 @@ export const useBuildEditor = (buildId?: string) => {
       (weapon) => weapon.id === savedWeaponId,
     );
     if (!saved) return;
+    rememberWeapon();
     const base = catalog.weapons.find((weapon) => weapon.id === saved.weaponId);
     if (base) setChosenWeaponKind(base.kind);
     setDraft((current) => ({
@@ -330,10 +409,6 @@ export const useBuildEditor = (buildId?: string) => {
   );
 
   // ── Dirty state & leave guard ─────────────────────────────────────────────
-  const isDirty = useMemo(
-    () => JSON.stringify(draft) !== JSON.stringify(baseline),
-    [draft, baseline],
-  );
   const errors = showErrors ? validateDraft(draft) : {};
 
   // Read through refs: a successful save navigates before React re-renders.
@@ -352,7 +427,8 @@ export const useBuildEditor = (buildId?: string) => {
 
   /** Resolves to the first invalid field, if any, so the page can move focus to it. */
   const save = async (): Promise<keyof DraftErrors | null> => {
-    if (isSaving) return null;
+    // A saved Build can only be replaced once its own revision is in the draft.
+    if (isSaving || (buildId && !isOpened)) return null;
     const validation = validateDraft(draft);
     if (validation.name || validation.equipment) {
       setShowErrors(true);
@@ -374,14 +450,10 @@ export const useBuildEditor = (buildId?: string) => {
     setIsSaving(true);
     setMessage(null);
     try {
-      const saved =
-        buildId && existing.build
-          ? await replaceBuild(
-              buildId,
-              existing.build.revision,
-              toCreateBody(draft),
-            )
-          : await createBuild(toCreateBody(draft), idempotencyKey.current);
+      const saved = buildId
+        ? await replaceBuild(buildId, opened!.revision, toCreateBody(draft))
+        : await createBuild(toCreateBody(draft), idempotencyKey.current);
+      if (buildId) setOpened({ id: buildId, revision: saved.revision });
       idempotencyKey.current = crypto.randomUUID();
       isLeavingAfterSave.current = true;
       setBaseline(draft);
@@ -415,9 +487,25 @@ export const useBuildEditor = (buildId?: string) => {
   };
 
   const reloadNewest = async () => {
-    setHydratedId(null);
-    await existing.mutate();
+    if (!opened) return;
     setHasRevisionConflict(false);
+    // Nothing is replaced until a newer revision is actually in hand.
+    const newest = newerBuild(
+      await existing.reload().catch(() => undefined),
+      opened.revision,
+    );
+    if (!newest) {
+      const failure =
+        "Couldn't load the newest revision. Your edits are still here.";
+      setMessage(failure);
+      toast({
+        variant: "destructive",
+        title: "Newest revision not loaded",
+        description: failure,
+      });
+      return;
+    }
+    hydrate(newest);
     const conflictMessage =
       "Loaded the newest revision. Review it before saving again.";
     setMessage(conflictMessage);
@@ -442,15 +530,23 @@ export const useBuildEditor = (buildId?: string) => {
     isLoadingCatalog: catalog.isLoading,
     isLoadingBuild:
       Boolean(buildId) &&
+      !isOpened &&
       !existing.error &&
       !catalog.error &&
-      (existing.isLoading ||
-        catalog.isLoading ||
-        Boolean(existing.build && hydratedId !== existing.build.id)),
-    loadError: buildId ? (existing.error ?? catalog.error) : null,
+      (existing.isLoading || catalog.isLoading || Boolean(existing.build)),
+    loadError: buildId && !isOpened ? (existing.error ?? catalog.error) : null,
     bonusOptions,
     savedWeapons: customWeapons.weapons,
     isLoadingSavedWeapons: customWeapons.isLoading,
+    savedWeaponsError: customWeapons.error,
+    retrySavedWeapons: customWeapons.retry,
+    isSignedIn: customWeapons.isSignedIn,
+    isAuthLoading: customWeapons.isAuthLoading,
+    isValidatingSavedWeapons: customWeapons.isValidating,
+    catalogError: catalog.error,
+    requirement,
+    removeRequirement,
+    restoreRequirement,
     excludedWeaponIds: catalog.weapons
       .filter((weapon) => weapon.artian)
       .map((weapon) => weapon.id),
@@ -463,6 +559,7 @@ export const useBuildEditor = (buildId?: string) => {
     setWeaponKind,
     setWeapon,
     setSavedWeapon,
+    undoWeapon,
     setWeaponCustomization,
     assignWeaponDecoration,
     setHasRevisionConflict,

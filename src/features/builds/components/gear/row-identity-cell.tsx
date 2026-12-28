@@ -10,8 +10,7 @@ type RowIdentityCellProps = {
 };
 
 /**
- * Left-hand identity cell of an equipment row — weapon, armor piece or bonus
- * pair — so every row in a build reads with the same rhythm.
+ * Left-hand identity cell of an equipment row — weapon or armor piece — so every row in a build reads with the same rhythm.
  */
 export const RowIdentityCell = ({
   icon,

@@ -23,10 +23,7 @@ export const LoadoutOptimizer = () => {
     skills: catalog?.grouped,
     isLoadingSkills: isLoading,
   });
-  const saveResult = useSaveOptimizerResult(
-    controller.selectedList,
-    controller.weaponSkills,
-  );
+  const saveResult = useSaveOptimizerResult(controller.searched);
   const resultsRef = useRef<HTMLDivElement>(null);
   const previousStatus = useRef(controller.status);
 
@@ -84,8 +81,10 @@ export const LoadoutOptimizer = () => {
             requestedNames={controller.requestedNames}
             onToggle={controller.toggleExpand}
             isSignedIn={saveResult.isSignedIn}
-            savingIndex={saveResult.savingIndex}
+            isSaveBusy={saveResult.isBusy}
+            saveStateFor={saveResult.saveStateFor}
             onSave={saveResult.saveResult}
+            onSaveCopy={saveResult.saveCopy}
             onRetry={controller.runSearch}
             onChooseSkills={() => setIsFiltersOpen(true)}
           />

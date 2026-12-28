@@ -7,6 +7,8 @@ type EquipmentCellProps = React.PropsWithChildren<{
   caption: string;
   /** Equipped name; `undefined` renders the slot as empty. */
   name?: string;
+  /** Wrap `name` when it is a sentence that must be read whole. */
+  wrapName?: boolean;
   className?: string;
 }>;
 
@@ -15,6 +17,7 @@ export const EquipmentCell = ({
   icon,
   caption,
   name,
+  wrapName = false,
   className,
   children,
 }: EquipmentCellProps) => (
@@ -30,7 +33,8 @@ export const EquipmentCell = ({
       <Typography
         as="div"
         className={cn(
-          "mt-0.5 truncate text-sm font-medium",
+          "mt-0.5 text-sm font-medium",
+          !wrapName && "truncate",
           !name && "text-muted-foreground",
         )}
         title={name}
