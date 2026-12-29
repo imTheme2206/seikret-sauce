@@ -1,6 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { readSession, sessionFor, supabase } from "@/lib/supabase";
 
 export type UseAuth = {
   session: Session | null;
@@ -12,7 +12,10 @@ export type UseAuth = {
 
 /** Reads the Discord identity fields Supabase's Discord OAuth provider stores on the user. */
 const toDiscordUser = (session: Session | null): UseAuth["discordUser"] => {
-  const identity = session?.user.identities?.find((i) => i.provider === "discord");
+  const identities = session?.user.identities;
+  const identity = Array.isArray(identities)
+    ? identities.find((i) => i?.provider === "discord")
+    : undefined;
   if (!identity) return null;
 
   const data = identity.identity_data ?? {};
@@ -28,13 +31,13 @@ export const useAuth = (): UseAuth => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    readSession().then((current) => {
+      setSession(current);
       setIsLoading(false);
     });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
+      setSession(sessionFor(next));
     });
 
     return () => subscription.subscription.unsubscribe();

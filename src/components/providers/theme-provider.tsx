@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { safeStorage } from "@/lib/safe-storage";
 
-type Theme = "dark" | "light" | "system";
+const THEMES = ["dark", "light", "system"] as const;
+
+type Theme = (typeof THEMES)[number];
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -26,9 +29,10 @@ export const ThemeProvider = ({
   storageKey = "vite-ui-theme",
   ...props
 }: ThemeProviderProps) => {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
-  );
+  const [theme, setTheme] = useState<Theme>(() => {
+    const stored = safeStorage.getItem(storageKey);
+    return THEMES.find((known) => known === stored) ?? defaultTheme;
+  });
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -51,7 +55,7 @@ export const ThemeProvider = ({
   const value = {
     theme,
     setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme);
+      safeStorage.setItem(storageKey, theme);
       setTheme(theme);
     },
   };

@@ -27,7 +27,8 @@
       (function () {
         try {
           var stored = localStorage.getItem("mh-wilds-theme");
-          var theme = stored || "dark";
+          var theme =
+            stored === "light" || stored === "system" ? stored : "dark";
           if (theme === "system") {
             theme = window.matchMedia("(prefers-color-scheme: dark)").matches
               ? "dark"
